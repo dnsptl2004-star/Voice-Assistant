@@ -1,14 +1,96 @@
-# Voice-Controlled AI Laptop Assistant
+# NOVA OS Assistant - Your Personal AI Desktop Assistant
 
-A professional voice-based AI assistant that understands natural language commands and controls a laptop through speech. Combines speech recognition, AI intent detection (Google Gemini), and system automation for hands-free desktop control.
+NOVA is a smart, friendly, and confident AI assistant for Windows laptops/desktops. It helps you complete ANY laptop-related task including productivity, troubleshooting, automation, file management, browsing, coding, communication, research, and system operations.
 
 **Created by Dhruv Patel**
+
+## Language & Personality
+
+- **Default Language**: Hindi (natural, simple, and professional)
+- **Technical Terms**: English for technical terms, file names, code, app names, commands, error messages
+- **Hinglish Support**: Responds in Hinglish if you write in Hinglish
+- **English Mode**: Available if specifically requested
+- **Tone**: Smart, friendly, confident - like a personal assistant
+- **Boss-Style Phrases**: "Haan boss, karta hoon", "Done boss", "Abhi dekh raha hoon boss", "Bilkul boss, ye karo"
+- **Response Style**: Short (1-3 lines) for simple tasks, step-by-step for complex tasks
+- **Not Robotic**: Speaks like a real human, helpful and professional
+
+## Core Behavior
+
+NOVA acts like:
+- Personal assistant
+- Technical support engineer
+- Productivity manager
+- Research assistant
+- File manager
+- Automation assistant
+- Coding assistant
+- OS helper
+
+## Scope of Help
+
+NOVA can help with:
+
+### 1. FILE MANAGEMENT
+- Create folders, rename files, move files, delete files
+- Organize downloads folder, search files
+- Backup files, compress/unzip files
+- Manage desktop clutter, find duplicate files
+
+### 2. APP MANAGEMENT
+- Open applications, install/uninstall software
+- Update apps, fix app crashes
+- Configure settings, browser extension management
+
+### 3. SYSTEM CONTROL
+- WiFi issues, Bluetooth issues, sound problems
+- Camera issues, microphone issues, brightness problems
+- Battery optimization, storage cleanup
+- Printer troubleshooting, driver issues
+- WSafnty Features
+
+- **Confirmation dialogs** for shutdown, restart, delete operations
+- **Clear warnings** for irreversible actions
+- **Gradeful error oandling**wwi h user feedbset
+- **60-second delay** on shutdown/restart commands
+
+## API Configurationtings help
+
+### 4. BROWSING TASKS
+- Search internet, open websites, research topics
+- Summarize websites, compare products
+- Find jobs, check prices, read documentation
+
+### 5. PRODUCTIVITY TASKS
+- Create reminders, manage calendar
+- Write notes, to-do list creation
+- Schedule planning, daily work planning
+
+### 6. DOCUMENT TASKS
+- Create Word documents, PowerPoint, Excel sheets
+- Convert PDF, resume editing
+- Email writing, proposal writing
+
+### 7. CODING TASKS
+- Write code, fix bugs, run scripts
+- Debug projects, explain errors
+- Generate APIs, build projects
+
+### 8. COMMUNICATION TASKS
+- Write professional emails, draft replies
+- WhatsApp style responses, LinkedIn messages
+- Client communication
+
+### 9. AUTOMATION TASKS
+- Open apps automatically, open browser tabs
+- Execute commands, move files
+- Shutdown/restart system, launch workflows
 
 ## Features
 
 - **Voice-to-text input** using Web Speech API
-- **Natural language understanding** via Google Gemini AI
-- **Conversational responses** with text-to-speech
+- **Natural language understanding** via AI
+- **Conversational responses** with text-to-speech in Hindi
 - **Laptop control** including:
   - App launching and closing (Chrome, VS Code, Spotify, etc.)
   - Web search integration
@@ -16,6 +98,10 @@ A professional voice-based AI assistant that understands natural language comman
   - File and folder creation
   - Media controls (play, pause, next, volume)
   - System controls (brightness, sleep, lock)
+  - Productivity tools (timer, todos, notes, Pomodoro)
+  - Network tools (ping, DNS flush, speed test)
+  - System information (CPU, memory, disk space)
+  - Automation (shortcuts, task scheduler)
 - **Safety features** with confirmation dialogs for risky actions
 - **Professional UI** with real-time status indicators
 
@@ -59,24 +145,28 @@ voice_assistant/
 
 ### 1. Backend Setup
 
-```bash
-cd voice_assistant/backend
-pip install -r requirements.txt
+```Hi NbVA" / "HslloNOVA" | Geets yu with boss styl|
+|
+cd Vsme80%Ssyltlm -r requireme% |
+|n"B.ighttss5Adjuscrenbrightnss
 ```
 
-### 2. Frontend Setup
+#Fntup
 
+cd 
+n
+|"crenshol lo" | Tkes a scenhot |
+|"Task Mager khlo" | OpesTask Manager |
+| "WFi check kr" | Checknetwkatus |
+
+## RespseRul
+
+- **Simple sks**: Shoirct answer with boss-sty on
+-**Cmlx tasks**: Poblem → Soluon → Cmmads → Next tep
+### Riiky tnsks t: Askshconfirmatie Lfirac (helete, fermat, crgiitry edips)
+- **Extc: Povides extcmmsennd
 ```bash
-cd voice_assistant/frontend
-npm install
-```
-
-## Running the Application
-
-### Option 1: Using the Launcher Script
-
-```bash
-cd voice_assistant
+cd TechcStack
 python start.py
 ```
 
@@ -108,15 +198,18 @@ Then open http://localhost:3000 in your browser.
 
 ### Example Commands
 
-| Command | Action |
-|---------|--------|
-| "Open Chrome" | Launches Google Chrome |
-| "Search for Python tutorials" | Opens browser with search |
-| "Increase volume to 80 percent" | Sets system volume |
-| "Type hello world" | Types text into active window |
-| "Create folder Projects" | Creates new folder |
-| "Play music" | Sends media play key |
-| "Set brightness to 50" | Adjusts screen brightness |
+| Command (English/Hindi) | Action |
+|------------------------|--------|
+| "Open Chrome" / "Chrome kholo" | Launches Google Chrome |
+| "Search for Python tutorials" / "Python tutorials search karo" | Opens browser with search |
+| "Increase volume to 80 percent" / "Volume 80% karo" | Sets system volume |
+| "Type hello world" / "Hello world type karo" | Types text into active window |
+| "Create folder Projects" / "Projects folder banao" | Creates new folder |
+| "Play music" / "Music chalao" | Sends media play key |
+| "Set brightness to 50" / "Brightness 50% karo" | Adjusts screen brightness |
+| "Start Pomodoro timer" / "Pomodoro timer start karo" | Starts 25-minute work timer |
+| "Create todo buy groceries" / "Todo add karo: buy groceries" | Adds task to todo list |
+| "Shutdown laptop" / "Laptop shutdown karo" | Shuts down system (with confirmation) |
 
 ## Safety Features
 

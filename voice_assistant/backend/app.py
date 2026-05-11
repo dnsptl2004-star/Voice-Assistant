@@ -59,6 +59,17 @@ if HAS_DISPLAY:
 
 from volume_control import set_volume, get_volume
 from voice_search_service import search_voice
+from safety_validator import validate_request, get_refusal_message, get_confirmation_message
+from desktop_utils import (
+    get_system_info, open_app, open_url, search_web, create_folder, 
+    create_file, delete_file, list_files, open_folder, take_screenshot,
+    type_text, press_key, hotkey, get_clipboard, set_clipboard,
+    volume_control, brightness_control, system_control, get_installed_apps
+)
+from memory_store import (
+    remember, recall, forget, get_user_preferences, 
+    update_preference, add_common_task, get_memory_summary
+)
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 from waitress import serve
@@ -813,15 +824,17 @@ COMMAND_SYNONYMS = {
 }
 
 def build_general_response(user_input):
-    """Provide a quick local conversational response without cloud APIs."""
+    """Provide a quick local conversational response without cloud APIs.
+    NOVA OS Assistant - Boss style, confident, helpful.
+    """
     text = (user_input or "").strip()
     lowered = sanitize_spoken_text(text)
     compact = re.sub(r"\s+", "", lowered)
 
-    def reply(message):
+    def reply(message, confidence=85):
         return {
             "intent": "general_query",
-            "confidence": 78,
+            "confidence": confidence,
             "action": "Respond to query",
             "response": message,
             "requires_confirmation": False,
@@ -829,77 +842,85 @@ def build_general_response(user_input):
         }
 
     if not lowered:
-        return reply("कृपया कुछ बोलें या टाइप करें, मैं आपकी मदद करूंगा।")
+        return reply("Bilkul boss, batao kya kaam karna hai. Main kar deta hoon.")
 
-    if lowered in {"hi", "hello", "hey", "hi assistant", "hello assistant"}:
-        return reply("नमस्ते। मैं आपसे बात कर सकता हूं और साथ ही ऐप्स, वेब, मीडिया, वॉल्यूम और ब्राइटनेस को भी नियंत्रित कर सकता हूं। Created by Dhruv Patel")
+    # Greetings - Boss style
+    if lowered in {"hi", "hello", "hey", "hi assistant", "hello assistant", "namaste", "hi nova", "hello nova"}:
+        return reply("Haan boss, main NOVA hoon. Laptop ka kaam, files, apps, coding, troubleshooting - sab kar deta hoon. Bas batao kya chahiye.")
 
-    if "how are you" in lowered or compact in {"howareyou", "howru"}:
-        return reply("मैं अच्छे से काम कर रहा हूं और मदद के लिए तैयार हूं। आप मुझसे सवाल पूछ सकते हैं या लैपटॉप कमांड दे सकते हैं। Created by Dhruv Patel")
+    if "how are you" in lowered or compact in {"howareyou", "howru", "kaisaho", "kya haal"}:
+        return reply("Perfect boss, sab theek hai. Aapka kaam karne ke liye ready hoon.")
 
-    if "thank you" in lowered or "thanks" in lowered:
-        return reply("आपका स्वागत है। मैं मदद के लिए यहां हूं। Created by Dhruv Patel")
+    if "thank you" in lowered or "thanks" in lowered or "shukriya" in lowered or "dhanyavad" in lowered:
+        return reply("Aapka swagat hai boss. Aur kaam hai toh batao.")
 
-    if "bye" in lowered or "goodbye" in lowered:
-        return reply("अलविदा। जब आपको मदद चाहिए तो मुझे फिर से बुलाएं। Created by Dhruv Patel")
+    if "bye" in lowered or "goodbye" in lowered or "alvida" in lowered or "bye boss" in lowered:
+        return reply("Theek hai boss, jab bhi kaam ho bula lena. Phir milte hain.")
 
-    if "what can you do" in lowered or compact == "whatcanyoudo" or "help" == lowered:
-        return reply("मैं सवालों के जवाब दे सकता हूं, रिमाइंडर सेट कर सकता हूं, मौसम अपडेट प्रदान कर सकता हूं, कैलेंडर प्रबंधित कर सकता हूं, संदेश भेज सकता हूं, ऐप्स और वेबसाइट खोल सकता हूं, वेब पर खोज कर सकता हूं, टेक्स्ट टाइप कर सकता हूं, वॉल्यूम, ब्राइटनेस, मीडिया को नियंत्रित कर सकता हूं, और बहुत कुछ। बस मुझसे कुछ भी पूछें! Created by Dhruv Patel")
+    # Capabilities - Boss style
+    if "what can you do" in lowered or compact == "whatcanyoudo" or "help" == lowered or "kya kar sakte ho" in lowered or "kya kar sakta hai" in lowered:
+        return reply("Boss, main sab kuch kar sakta hoon:\n\n1. Files manage karna - create, move, delete, organize\n2. Apps kholna/band karna, install/uninstall\n3. System issues - WiFi, Bluetooth, sound, camera fix\n4. Browsing - research, websites, documentation\n5. Productivity - reminders, notes, calendar, to-do\n6. Documents - Word, PowerPoint, Excel, PDF\n7. Coding - code likhna, bugs fix karna, debugging\n8. Communication - professional emails, messages\n9. Automation - apps open, workflows run\n10. Troubleshooting - laptop issues solve karna\n\nBas batao kya kaam hai boss.")
 
     if "who is your developer" in lowered or "who made you" in lowered or "who created you" in lowered or "who is your creator" in lowered:
-        return reply("My developer is Dhruv Patel. Created by Dhruv Patel")
+        return reply("Mera developer Dhruv Patel hai boss.")
 
-    if "what time is it" in lowered or "current time" in lowered:
+    # Time and Date - Boss style
+    if "what time is it" in lowered or "current time" in lowered or "abhi kitne baje" in lowered or "time batao" in lowered or "time kya hai" in lowered:
         from datetime import datetime
         current_time = datetime.now().strftime("%I:%M %p")
-        return reply(f"वर्तमान समय {current_time} है।")
+        return reply(f"Abhi {current_time} ho rahe hain boss.")
 
-    if "what day is it" in lowered or "what's today" in lowered:
+    if "what day is it" in lowered or "what's today" in lowered or "aaj ka din" in lowered or "today date" in lowered or "aaj ki date" in lowered:
         from datetime import datetime
         current_date = datetime.now().strftime("%A, %B %d, %Y")
-        return reply(f"आज {current_date} है।")
+        return reply(f"Aaj {current_date} hai boss.")
 
-    if "tell me a joke" in lowered or "joke" in lowered:
+    # Entertainment - Boss style
+    if "tell me a joke" in lowered or "joke" in lowered or "hasa do" in lowered or "joke sunao" in lowered:
         jokes = [
-            "वैज्ञानिक परमाणुओं पर भरोसा क्यों नहीं करते? क्योंकि वे सब कुछ बनाते हैं!",
-            "काकड़ी ने पुरस्कार क्यों जीता? क्योंकि वह अपने क्षेत्र में उत्कृष्ट था!",
+            "Boss, programmer ka favorite song kya hai? - 'Algorithm'!",
+            "WiFi ne WiFi se kya kaha? - 'Boss, hum dono ka connection hai!'",
         ]
         import random
         return reply(random.choice(jokes))
 
-    if "tell me a fact" in lowered or "random fact" in lowered:
+    if "tell me a fact" in lowered or "random fact" in lowered or "interesting fact" in lowered or "fact batao" in lowered:
         facts = [
-            "शहद कभी खराब नहीं होता। पुरातत्वविदों ने मिस्र के कब्रों में 3,000 साल पुराना शहद पाया जो अभी भी खाने योग्य था।",
-            "ऑक्टोपस के तीन दिल और नीला खून होता है।",
+            "Boss, shahad kabhi kharab nahi hota. 3000 saal purana shahad bhi khane yogya hai.",
+            "Octopus ke teen dil hote hain boss.",
         ]
         import random
         return reply(random.choice(facts))
 
-    # Professional and Business Context Responses (essential only)
-    if "productivity tips" in lowered or "work tips" in lowered:
+    # Productivity - Boss style
+    if "productivity tips" in lowered or "work tips" in lowered or "kaam kaise kare" in lowered or "productivity badhao" in lowered:
         tips = [
-            "पोमोडोरो तकनीक का उपयोग करें: 25 मिनट काम करें, फिर 5 मिनट का ब्रेक लें।",
-            "आइज़ेनहावर मैट्रिक्स का उपयोग करके कार्यों को प्राथमिकता दें।",
-            "अपने कैलेंडर को टाइम-ब्लॉक करें ताकि विशिष्ट घंटों को विशिष्ट कार्यों के लिए समर्पित किया जा सके।",
+            "Boss, Pomodoro technique try karo - 25 minute kaam, 5 minute break.",
+            "Sabse important task pehle karo, baaki baad mein.",
+            "Calendar mein time-block kar lo, kaam smooth hoga.",
         ]
         import random
-        return reply(random.choice(tips))
+        return reply(random.choice(tips) + "\n\nAur detail chahiye toh batao boss.")
 
+    # Math - Boss style
     math_match = re.fullmatch(r"(what is |calculate |solve )?([0-9+\-*/(). ]+)", lowered)
     if math_match:
         expression = math_match.group(2).strip()
         try:
             if re.fullmatch(r"[0-9+\-*/(). ]+", expression):
                 result = eval(expression, {"__builtins__": {}}, {})
-                return reply(f"उत्तर {result} है।")
+                return reply(f"Answer {result} hai boss.")
         except Exception:
             pass
 
-    return reply("मैं स्थानीय मोड में चल रहा हूं। मैं लैपटॉप कमांड, बुनियादी बातचीत, चुटकुले, दिनांक, समय और सरल गणित को बिना किसी ऑनलाइन API के संभाल सकता हूं।")
+    # Default response - Boss style
+    return reply("Bilkul boss, batao kya kaam hai - files, apps, coding, troubleshooting, kuch bhi. Main solve kar deta hoon.")
 
 
 def build_api_conversation_response(user_input):
-    """Use the configured API-backed search/chat provider for normal conversation."""
+    """Use the configured API-backed search/chat provider for normal conversation.
+    NOVA OS Assistant - Boss style tone.
+    """
     local_response = build_general_response(user_input)
     local_text = (local_response.get("response") or "").strip()
 
@@ -913,7 +934,7 @@ def build_api_conversation_response(user_input):
 
     if not isinstance(result, dict):
         fallback = build_general_response(user_input)
-        fallback["response"] = "बातचीत API ने कोई मान्य प्रतिक्रिया नहीं दी। कमांड स्थानीय रूप से काम करते हैं।"
+        fallback["response"] = "Boss, API se response nahi mila. Laptop commands locally kaam kar rahe hain. Koi specific task batao."
         fallback["source"] = "api-error"
         return fallback
 
@@ -922,11 +943,13 @@ def build_api_conversation_response(user_input):
         error_text = str(result.get("error") or "").lower()
         if "rejected the api key" in error_text:
             fallback["response"] = (
-                "API कुंजी अस्वीकार कर दी गई। कृपया बैकएंड .env फ़ाइल में एक मान्य API कुंजी कॉन्फ़िगर करें। कमांड स्थानीय रूप से काम करते हैं।"
+                "Boss, API key issue hai. Backend .env file mein valid API key configure karo. "
+                "Laptop commands abhi bhi locally kaam kar rahe hain."
             )
         else:
             fallback["response"] = (
-                "बातचीत API इस समय काम नहीं कर रही है, इसलिए मैं ऑनलाइन सहायक के साथ उस प्रश्न का उत्तर नहीं दे सका। कमांड स्थानीय रूप से काम करते हैं।"
+                "Boss, API abhi available nahi hai. Lekin laptop commands, apps, files, system tasks - "
+                "main locally handle kar sakta hoon. Koi specific task batao."
             )
         fallback["source"] = "api-error"
         fallback["api_error"] = str(result.get("error"))
@@ -1003,27 +1026,65 @@ def log_event(event_name, **details):
 def index():
     """Root route - returns API information."""
     return jsonify({
-        "service": "Voice Assistant Backend API",
-        "version": "1.0.0",
+        "service": "NOVA AI OS Backend API",
+        "version": "2.0.0",
         "status": "running",
+        "features": {
+            "desktop_automation": HAS_DISPLAY,
+            "safety_validation": os.getenv("ENABLE_SAFETY_VALIDATION", "true").lower() == "true",
+            "memory": os.getenv("ENABLE_MEMORY", "true").lower() == "true",
+        },
         "endpoints": {
             "health": "/api/health",
             "process_command": "/api/process-command (POST)",
             "execute": "/api/execute (POST)",
             "voice_search": "/api/voice-search (GET)",
-            "client_log": "/api/client-log (POST)"
+            "client_log": "/api/client-log (POST)",
+            "system_info": "/api/system-info (GET)",
+            "memory": "/api/memory (GET/POST/DELETE)",
+            "files": "/api/files (GET/POST/DELETE)",
+            "installed_apps": "/api/installed-apps (GET)"
         }
     })
 
 
 @app.route("/api/process-command", methods=["POST"])
 def process_command():
-    """Process spoken input by keeping commands local and routing conversation to the API."""
+    """Process spoken input by keeping commands local and routing conversation to the API with safety validation."""
     data = request.json or {}
 
     user_input = (data.get("text") or "").strip()
     if not user_input:
         return jsonify({"error": "No input provided"}), 400
+
+    # Safety validation for NOVA AI OS
+    enable_safety = os.getenv("ENABLE_SAFETY_VALIDATION", "true").lower() == "true"
+    if enable_safety:
+        validation = validate_request(user_input)
+        
+        if validation["is_dangerous"]:
+            logger.warning(f"Dangerous request blocked: {user_input}")
+            return jsonify({
+                "response": get_refusal_message(validation["reason"]),
+                "intent": "safety_rejection",
+                "parameters": {},
+                "requires_confirmation": False
+            })
+        
+        if validation["requires_confirmation"]:
+            # Parse the command to get original intent and parameters
+            parsed = parse_command_locally(user_input)
+            return jsonify({
+                "response": get_confirmation_message(validation["action_type"]),
+                "intent": "confirmation_required",
+                "parameters": {
+                    "action_type": validation["action_type"],
+                    "original_intent": parsed.get("intent", ""),
+                    "original_params": parsed.get("parameters", {}),
+                    "original_command": user_input
+                },
+                "requires_confirmation": True
+            })
 
     result = parse_command_locally(user_input)
     if result["intent"] in {"general_query", "unknown"}:
@@ -1132,6 +1193,153 @@ def client_log():
         details=data.get("details", {}),
     )
     return jsonify({"success": True})
+
+
+@app.route("/api/system-info", methods=["GET"])
+def system_info():
+    """Get system information."""
+    try:
+        info = get_system_info()
+        return jsonify({
+            "success": True,
+            "data": info
+        })
+    except Exception as e:
+        logger.error(f"System info error: {e}")
+        return jsonify({
+            "success": False,
+            "message": f"Could not get system info: {str(e)}"
+        }), 500
+
+
+@app.route("/api/memory", methods=["GET", "POST", "DELETE"])
+def memory_endpoint():
+    """Manage NOVA AI OS memory."""
+    if request.method == "GET":
+        action = request.args.get("action", "preferences")
+        if action == "preferences":
+            return jsonify({
+                "success": True,
+                "data": get_user_preferences()
+            })
+        elif action == "summary":
+            return jsonify({
+                "success": True,
+                "data": get_memory_summary()
+            })
+        else:
+            key = request.args.get("key", "")
+            value = recall(key)
+            return jsonify({
+                "success": True,
+                "key": key,
+                "value": value
+            })
+    
+    elif request.method == "POST":
+        data = request.json or {}
+        key = data.get("key", "")
+        value = data.get("value")
+        
+        if not key:
+            return jsonify({"success": False, "message": "Key is required"}), 400
+        
+        remember(key, value)
+        return jsonify({
+            "success": True,
+            "message": f"Stored memory for: {key}"
+        })
+    
+    elif request.method == "DELETE":
+        data = request.json or {}
+        key = data.get("key", "")
+        
+        if not key:
+            return jsonify({"success": False, "message": "Key is required"}), 400
+        
+        result = forget(key)
+        return jsonify({
+            "success": result,
+            "message": f"Forgotten: {key}" if result else f"Key not found: {key}"
+        })
+
+
+@app.route("/api/files", methods=["GET", "POST", "DELETE"])
+def file_operations():
+    """File and folder operations."""
+    if request.method == "GET":
+        path = request.args.get("path", ".")
+        success, result = list_files(path)
+        if success:
+            return jsonify({
+                "success": True,
+                "files": result,
+                "path": str(Path(path).expanduser())
+            })
+        else:
+            return jsonify({"success": False, "message": result}), 400
+    
+    elif request.method == "POST":
+        data = request.json or {}
+        action = data.get("action", "create_file")
+        path = data.get("path", "")
+        
+        if not path:
+            return jsonify({"success": False, "message": "Path is required"}), 400
+        
+        if action == "create_file":
+            content = data.get("content", "")
+            success, message = create_file(path, content)
+        elif action == "create_folder":
+            success, message = create_folder(path)
+        elif action == "open_folder":
+            success, message = open_folder(path)
+        else:
+            return jsonify({"success": False, "message": f"Unknown action: {action}"}), 400
+        
+        return jsonify({"success": success, "message": message})
+    
+    elif request.method == "DELETE":
+        data = request.json or {}
+        path = data.get("path", "")
+        
+        if not path:
+            return jsonify({"success": False, "message": "Path is required"}), 400
+        
+        success, message = delete_file(path)
+        return jsonify({"success": success, "message": message})
+
+
+@app.route("/api/installed-apps", methods=["GET"])
+def installed_apps():
+    """Get list of installed applications."""
+    try:
+        apps = get_installed_apps()
+        return jsonify({
+            "success": True,
+            "apps": apps[:100]  # Limit to first 100
+        })
+    except Exception as e:
+        return jsonify({
+            "success": False,
+            "message": f"Could not get app list: {str(e)}"
+        }), 500
+
+
+@app.route("/api/health", methods=["GET"])
+def health_check():
+    """Health check endpoint."""
+    return jsonify({
+        "status": "healthy",
+        "service": "NOVA AI OS Backend",
+        "version": "2.0.0",
+        "voice_search_configured": bool(os.getenv("VOICE_SEARCH_API_KEY")),
+        "features": {
+            "desktop_automation": HAS_DISPLAY,
+            "safety_validation": os.getenv("ENABLE_SAFETY_VALIDATION", "true").lower() == "true",
+            "memory": os.getenv("ENABLE_MEMORY", "true").lower() == "true",
+        }
+    })
 
 
 def find_best_app_match(app_name):
@@ -1460,47 +1668,47 @@ def parse_command_locally(user_input):
         }
 
     if not lowered:
-        return response("unknown", "No input", "Please say a command.", confidence=0)
+        return response("unknown", "No input", "Boss, kuch command bolo. Main kar deta hoon.", confidence=0)
 
-    if compact in {"howareyou", "howru"}:
+    if compact in {"howareyou", "howru", "kaisaho", "kyahaal"}:
         return response(
             "general_query",
             "Respond to greeting",
-            "I am working well and ready to help. You can ask me questions or give laptop commands.",
+            "Perfect boss, sab theek hai. Kaam karne ke liye ready hoon.",
             confidence=90,
         )
 
-    if any(phrase in lowered for phrase in ["shutdown", "shut down"]):
+    if any(phrase in lowered for phrase in ["shutdown", "shut down", "band karo", "shutdown karo"]):
         return response(
             "system_control",
             "Shutdown system",
-            "Are you sure you want to shut down the laptop?",
+            "Boss, kya sure ho laptop shutdown karna hai? Ye irreversible action hai.",
             {"command": "shutdown"},
             requires_confirmation=True,
         )
-    if "restart" in lowered or "reboot" in lowered:
+    if "restart" in lowered or "reboot" in lowered or "restart karo" in lowered:
         return response(
             "system_control",
             "Restart system",
-            "Are you sure you want to restart the laptop?",
+            "Boss, kya sure ho laptop restart karna hai?",
             {"command": "restart"},
             requires_confirmation=True,
         )
-    if "sleep" in lowered:
-        return response("system_control", "Sleep system", "Putting the system to sleep.", {"command": "sleep"})
-    if "lock" in lowered:
-        return response("system_control", "Lock workstation", "Locking the workstation.", {"command": "lock"})
+    if "sleep" in lowered or "sleep karo" in lowered:
+        return response("system_control", "Sleep system", "Ho gaya boss, laptop sleep mode mein ja raha hai.", {"command": "sleep"})
+    if "lock" in lowered or "lock karo" in lowered:
+        return response("system_control", "Lock workstation", "Done boss, laptop lock ho gaya.", {"command": "lock"})
 
     volume_match = re.search(r"volume(?:\s+(?:to|at))?\s+(\d{1,3})", lowered)
     if volume_match:
         level = max(0, min(int(volume_match.group(1)), 100))
-        return response("volume_control", f"Set volume to {level}%", f"Setting volume to {level} percent.", {"volume_level": level})
-    if "mute" in lowered:
-        return response("volume_control", "Mute volume", "Muting the volume.", {"action": "mute"})
-    if "volume up" in lowered or "increase volume" in lowered or "turn up volume" in lowered:
-        return response("volume_control", "Increase volume", "Increasing the volume.", {"action": "up"})
-    if "volume down" in lowered or "decrease volume" in lowered or "turn down volume" in lowered:
-        return response("volume_control", "Decrease volume", "Decreasing the volume.", {"action": "down"})
+        return response("volume_control", f"Set volume to {level}%", f"Done boss, volume {level}% kar diya.", {"volume_level": level})
+    if "mute" in lowered or "mute karo" in lowered:
+        return response("volume_control", "Mute volume", "Ho gaya boss, volume mute kar diya.", {"action": "mute"})
+    if "volume up" in lowered or "increase volume" in lowered or "turn up volume" in lowered or "volume badhao" in lowered:
+        return response("volume_control", "Increase volume", "Ho gaya boss, volume badha diya.", {"action": "up"})
+    if "volume down" in lowered or "decrease volume" in lowered or "turn down volume" in lowered or "volume kam karo" in lowered:
+        return response("volume_control", "Decrease volume", "Ho gaya boss, volume kam kar diya.", {"action": "down"})
 
     brightness_match = re.search(r"brightness(?:\s+(?:to|at))?\s+(\d{1,3})", lowered)
     if brightness_match:
@@ -1508,22 +1716,22 @@ def parse_command_locally(user_input):
         return response(
             "brightness_control",
             f"Set brightness to {level}%",
-            f"Setting brightness to {level} percent.",
+            f"Done boss, brightness {level}% kar diya.",
             {"brightness_level": level},
         )
-    if "increase brightness" in lowered or "brightness up" in lowered:
-        return response("brightness_control", "Increase brightness", "Increasing brightness.", {"action": "up"})
-    if "decrease brightness" in lowered or "brightness down" in lowered:
-        return response("brightness_control", "Decrease brightness", "Decreasing brightness.", {"action": "down"})
+    if "increase brightness" in lowered or "brightness up" in lowered or "brightness badhao" in lowered:
+        return response("brightness_control", "Increase brightness", "Ho gaya boss, brightness badha diya.", {"action": "up"})
+    if "decrease brightness" in lowered or "brightness down" in lowered or "brightness kam karo" in lowered:
+        return response("brightness_control", "Decrease brightness", "Ho gaya boss, brightness kam kar diya.", {"action": "down"})
 
     if "play" in lowered:
-        return response("media_control", "Play or pause media", "Toggling media playback.", {"action": "play"})
+        return response("media_control", "Play or pause media", "Done boss, media play/pause kar diya.", {"action": "play"})
     if "pause" in lowered:
-        return response("media_control", "Play or pause media", "Pausing the media.", {"action": "pause"})
-    if "next" in lowered:
-        return response("media_control", "Next track", "Skipping to the next track.", {"action": "next"})
-    if "previous" in lowered or "back track" in lowered:
-        return response("media_control", "Previous track", "Going to the previous track.", {"action": "previous"})
+        return response("media_control", "Play or pause media", "Done boss, media pause kar diya.", {"action": "pause"})
+    if "next" in lowered or "next track" in lowered:
+        return response("media_control", "Next track", "Done boss, next track par gaya.", {"action": "next"})
+    if "previous" in lowered or "back track" in lowered or "previous track" in lowered:
+        return response("media_control", "Previous track", "Done boss, previous track par gaya.", {"action": "previous"})
 
     if lowered.startswith("type ") or lowered.startswith("write "):
         content = text.split(" ", 1)[1].strip() if " " in text else ""
@@ -1550,32 +1758,32 @@ def parse_command_locally(user_input):
                             elif in_code_block or not line.strip().startswith("```"):
                                 code_lines.append(line)
                         generated_code = "\n".join(code_lines).strip()
-                    return response("type_code", "Generate and type code", f"Generating code for {code_request} and typing it.", {"code": generated_code, "open_notepad": True})
+                    return response("type_code", "Generate and type code", f"Done boss, {code_request} ke liye code generate kar raha hoon aur type kar raha hoon.", {"code": generated_code, "open_notepad": True})
                 else:
-                    return response("type_text", "Type text", f"Typing {content}.", {"text": content})
+                    return response("type_text", "Type text", f"Done boss, {content} type kar raha hoon.", {"text": content})
             except Exception as e:
-                return response("type_text", "Type text", f"Typing {content}.", {"text": content})
+                return response("type_text", "Type text", f"Done boss, {content} type kar raha hoon.", {"text": content})
         
-        return response("type_text", "Type text", f"Typing {content}.", {"text": content})
+        return response("type_text", "Type text", f"Done boss, {content} type kar raha hoon.", {"text": content})
 
     file_match = re.search(r"create file\s+(.+)", lowered)
     if file_match:
         filename = file_match.group(1).strip()
-        return response("create_file", f"Create file {filename}", f"Creating file {filename}.", {"filename": filename})
+        return response("create_file", f"Create file {filename}", f"Done boss, {filename} file create kar diya.", {"filename": filename})
 
     folder_match = re.search(r"create folder\s+(.+)", lowered)
     if folder_match:
         foldername = folder_match.group(1).strip()
-        return response("create_folder", f"Create folder {foldername}", f"Creating folder {foldername}.", {"foldername": foldername})
+        return response("create_folder", f"Create folder {foldername}", f"Done boss, {foldername} folder create kar diya.", {"foldername": foldername})
 
-    open_search_match = re.search(r"(?:open|launch|start)\s+(\w+)\s+(?:and\s+)?search\s+(?:for\s+)?(.+)", lowered)
+    open_search_match = re.search(r"(?:open|launch|start|kholo)\s+(\w+)\s+(?:and\s+)?search\s+(?:for\s+)?(.+)", lowered)
     if open_search_match:
         app_name = sanitize_spoken_text(open_search_match.group(1))
         search_query = sanitize_spoken_text(open_search_match.group(2))
         return response(
             "open_and_search",
             f"Open {app_name} and search for {search_query}",
-            f"Opening {app_name} and searching for {search_query}.",
+            f"Done boss, {app_name} khol raha hoon aur {search_query} search kar raha hoon.",
             {"app": app_name, "search_query": search_query},
             confidence=90,
         )
@@ -1587,7 +1795,7 @@ def parse_command_locally(user_input):
         return response(
             "open_and_search",
             f"Open {app_name} and search for {query}",
-            f"Opening {app_name} and searching for {query}.",
+            f"Done boss, {app_name} khol raha hoon aur {query} search kar raha hoon.",
             {"app": app_name, "search_query": query},
             confidence=88,
         )
@@ -1595,382 +1803,417 @@ def parse_command_locally(user_input):
     voice_search_match = re.search(r"(?:voice search(?: for)?|search with voice api(?: for)?|voice api search(?: for)?|test voice search(?: for)?)\s+(.+)", lowered)
     if voice_search_match:
         query = voice_search_match.group(1).strip()
-        return response("voice_search", f"Voice search for {query}", f"Testing voice search for {query}.", {"query": query}, confidence=92)
+        return response("voice_search", f"Voice search for {query}", f"Done boss, {query} ke liye voice search kar raha hoon.", {"query": query}, confidence=92)
 
     if lowered in {"test voice search", "voice search test", "check voice search"}:
-        return response("voice_search", "Test voice search", "Testing the backend voice search connection.", {"query": "test query"}, confidence=92)
+        return response("voice_search", "Test voice search", "Done boss, backend voice search connection test kar raha hoon.", {"query": "test query"}, confidence=92)
 
-    search_match = re.search(r"(?:search for|search|google)\s+(.+)", lowered)
+    search_match = re.search(r"(?:search for|search|google|dhundo)\s+(.+)", lowered)
     if search_match:
         query = search_match.group(1).strip()
-        return response("search_web", f"Search web for {query}", f"Searching for {query}.", {"query": query})
+        return response("search_web", f"Search web for {query}", f"Done boss, {query} search kar raha hoon.", {"query": query})
 
-    open_match = re.search(r"(?:open|launch|start)\s+(.+)", lowered)
+    open_match = re.search(r"(?:open|launch|start|kholo)\s+(.+)", lowered)
     if open_match:
         app_name = sanitize_spoken_text(open_match.group(1))
-        return response("open_app", f"Open {app_name}", f"Opening {app_name}.", {"app": app_name})
+        return response("open_app", f"Open {app_name}", f"Done boss, {app_name} khol raha hoon.", {"app": app_name})
 
-    close_match = re.search(r"(?:close|quit|exit)\s+(.+)", lowered)
+    close_match = re.search(r"(?:close|quit|exit|band karo)\s+(.+)", lowered)
     if close_match:
         app_name = sanitize_spoken_text(close_match.group(1))
-        return response("close_app", f"Close {app_name}", f"Closing {app_name}.", {"app": app_name})
+        return response("close_app", f"Close {app_name}", f"Done boss, {app_name} band kar raha hoon.", {"app": app_name})
 
     # Screenshot command
-    if "screenshot" in lowered or "take screenshot" in lowered or "capture screen" in lowered:
-        return response("screenshot", "Take screenshot", "Taking a screenshot.", {"action": "screenshot"})
+    if "screenshot" in lowered or "take screenshot" in lowered or "capture screen" in lowered or "screenshot le lo" in lowered:
+        return response("screenshot", "Take screenshot", "Le liya boss.", {"action": "screenshot"})
 
     # Window management commands
     if "minimize" in lowered or "minimize window" in lowered:
-        return response("window_control", "Minimize window", "Minimizing the current window.", {"action": "minimize"})
+        return response("window_control", "Minimize window", "Done boss.", {"action": "minimize"})
     if "maximize" in lowered or "maximize window" in lowered or "fullscreen" in lowered:
-        return response("window_control", "Maximize window", "Maximizing the current window.", {"action": "maximize"})
+        return response("window_control", "Maximize window", "Done boss.", {"action": "maximize"})
     if "restore" in lowered or "restore window" in lowered:
-        return response("window_control", "Restore window", "Restoring the window.", {"action": "restore"})
+        return response("window_control", "Restore window", "Done boss.", {"action": "restore"})
     if "switch window" in lowered or "next window" in lowered or "alt tab" in lowered:
-        return response("window_control", "Switch window", "Switching to the next window.", {"action": "switch"})
+        return response("window_control", "Switch window", "Done boss.", {"action": "switch"})
 
     # Copy/Paste commands
     if "copy" in lowered and "file" not in lowered:
-        return response("clipboard", "Copy", "Copying selected content.", {"action": "copy"})
+        return response("clipboard", "Copy", "Done boss.", {"action": "copy"})
     if "paste" in lowered:
-        return response("clipboard", "Paste", "Pasting content.", {"action": "paste"})
+        return response("clipboard", "Paste", "Done boss.", {"action": "paste"})
     if "cut" in lowered:
-        return response("clipboard", "Cut", "Cutting selected content.", {"action": "cut"})
+        return response("clipboard", "Cut", "Done boss.", {"action": "cut"})
 
     # Undo/Redo commands
     if "undo" in lowered:
-        return response("keyboard", "Undo", "Undoing the last action.", {"action": "undo"})
+        return response("keyboard", "Undo", "Done boss.", {"action": "undo"})
     if "redo" in lowered:
-        return response("keyboard", "Redo", "Redoing the last action.", {"action": "redo"})
+        return response("keyboard", "Redo", "Done boss.", {"action": "redo"})
 
     # Save command
-    if "save" in lowered:
-        return response("keyboard", "Save", "Saving the current file.", {"action": "save"})
+    if "save" in lowered or "save karo" in lowered:
+        return response("keyboard", "Save", "Done boss.", {"action": "save"})
 
     # Print command
     if "print" in lowered:
-        return response("keyboard", "Print", "Opening print dialog.", {"action": "print"})
+        return response("keyboard", "Print", "Done boss.", {"action": "print"})
 
     # Refresh command
     if "refresh" in lowered or "reload" in lowered:
-        return response("keyboard", "Refresh", "Refreshing the current page.", {"action": "refresh"})
+        return response("keyboard", "Refresh", "Done boss.", {"action": "refresh"})
 
     # Find command
     if "find" in lowered and "file" not in lowered:
-        return response("keyboard", "Find", "Opening find dialog.", {"action": "find"})
+        return response("keyboard", "Find", "Done boss.", {"action": "find"})
 
     # Select all command
     if "select all" in lowered:
-        return response("keyboard", "Select all", "Selecting all content.", {"action": "select_all"})
+        return response("keyboard", "Select all", "Done boss.", {"action": "select_all"})
 
     # New tab/window commands
     if "new tab" in lowered:
-        return response("keyboard", "New tab", "Opening a new tab.", {"action": "new_tab"})
+        return response("keyboard", "New tab", "Done boss.", {"action": "new_tab"})
     if "new window" in lowered:
-        return response("keyboard", "New window", "Opening a new window.", {"action": "new_window"})
+        return response("keyboard", "New window", "Done boss.", {"action": "new_window"})
 
     # Close tab/window commands
     if "close tab" in lowered:
-        return response("keyboard", "Close tab", "Closing the current tab.", {"action": "close_tab"})
+        return response("keyboard", "Close tab", "Done boss.", {"action": "close_tab"})
     if "close window" in lowered:
-        return response("keyboard", "Close window", "Closing the current window.", {"action": "close_window"})
+        return response("keyboard", "Close window", "Done boss.", {"action": "close_window"})
 
     # Zoom commands
     if "zoom in" in lowered:
-        return response("keyboard", "Zoom in", "Zooming in.", {"action": "zoom_in"})
+        return response("keyboard", "Zoom in", "Done boss.", {"action": "zoom_in"})
     if "zoom out" in lowered:
-        return response("keyboard", "Zoom out", "Zooming out.", {"action": "zoom_out"})
+        return response("keyboard", "Zoom out", "Done boss.", {"action": "zoom_out"})
     if "zoom reset" in lowered or "reset zoom" in lowered:
-        return response("keyboard", "Reset zoom", "Resetting zoom.", {"action": "zoom_reset"})
+        return response("keyboard", "Reset zoom", "Done boss.", {"action": "zoom_reset"})
 
     # Folder navigation commands
-    if "open documents" in lowered or "my documents" in lowered:
-        return response("open_folder", "Open Documents", "Opening Documents folder.", {"folder": "documents"})
-    if "open downloads" in lowered or "my downloads" in lowered:
-        return response("open_folder", "Open Downloads", "Opening Downloads folder.", {"folder": "downloads"})
-    if "open desktop" in lowered or "go to desktop" in lowered:
-        return response("open_folder", "Open Desktop", "Opening Desktop.", {"folder": "desktop"})
+    if "open documents" in lowered or "my documents" in lowered or "documents kholo" in lowered:
+        return response("open_folder", "Open Documents", "Done boss.", {"folder": "documents"})
+    if "open downloads" in lowered or "my downloads" in lowered or "downloads kholo" in lowered:
+        return response("open_folder", "Open Downloads", "Done boss.", {"folder": "downloads"})
+    if "open desktop" in lowered or "go to desktop" in lowered or "desktop par jao" in lowered:
+        return response("open_folder", "Open Desktop", "Done boss.", {"folder": "desktop"})
     if "open pictures" in lowered or "my pictures" in lowered:
-        return response("open_folder", "Open Pictures", "Opening Pictures folder.", {"folder": "pictures"})
+        return response("open_folder", "Open Pictures", "Done boss.", {"folder": "pictures"})
     if "open music" in lowered or "my music" in lowered:
-        return response("open_folder", "Open Music", "Opening Music folder.", {"folder": "music"})
+        return response("open_folder", "Open Music", "Done boss.", {"folder": "music"})
     if "open videos" in lowered or "my videos" in lowered:
-        return response("open_folder", "Open Videos", "Opening Videos folder.", {"folder": "videos"})
+        return response("open_folder", "Open Videos", "Done boss.", {"folder": "videos"})
 
     # Delete file/folder command
-    delete_match = re.search(r"(?:delete|remove)\s+(?:file\s+)?(.+)", lowered)
+    delete_match = re.search(r"(?:delete|remove|delete karo)\s+(?:file\s+)?(.+)", lowered)
     if delete_match:
         path = delete_match.group(1).strip()
-        return response("delete_file", f"Delete {path}", f"Are you sure you want to delete {path}?", {"path": path}, requires_confirmation=True)
+        return response("delete_file", f"Delete {path}", f"Confirm karo boss, delete kar du?", {"path": path}, requires_confirmation=True)
 
     # Show desktop command
-    if "show desktop" in lowered:
-        return response("window_control", "Show desktop", "Showing desktop.", {"action": "show_desktop"})
+    if "show desktop" in lowered or "desktop dikhao" in lowered:
+        return response("window_control", "Show desktop", "Done boss.", {"action": "show_desktop"})
 
     # Lock screen command (already handled but adding more variations)
-    if "sign out" in lowered or "log out" in lowered:
-        return response("system_control", "Sign out", "Signing out from the current session.", {"command": "signout"}, requires_confirmation=True)
+    if "sign out" in lowered or "log out" in lowered or "sign out karo" in lowered:
+        return response("system_control", "Sign out", "Confirm karo boss, sign out kar du?", {"command": "signout"}, requires_confirmation=True)
 
     # Hibernate command
     if "hibernate" in lowered:
-        return response("system_control", "Hibernate", "Hibernating the system.", {"command": "hibernate"})
+        return response("system_control", "Hibernate", "Khol raha hoon boss.", {"command": "hibernate"})
 
     # Empty recycle bin command
     if "empty recycle bin" in lowered or "empty trash" in lowered:
-        return response("system_control", "Empty recycle bin", "Emptying the recycle bin.", {"command": "empty_recycle_bin"}, requires_confirmation=True)
+        return response("system_control", "Empty recycle bin", "Confirm karo boss, empty kar du?", {"command": "empty_recycle_bin"}, requires_confirmation=True)
 
     # Open task manager
     if "task manager" in lowered:
-        return response("open_app", "Open Task Manager", "Opening Task Manager.", {"app": "task manager"})
+        return response("open_app", "Open Task Manager", "Done boss.", {"app": "task manager"})
 
     # Open system settings variations
-    if "open settings" in lowered or "system settings" in lowered:
-        return response("open_app", "Open Settings", "Opening Settings.", {"app": "settings"})
+    if "open settings" in lowered or "system settings" in lowered or "settings kholo" in lowered:
+        return response("open_app", "Open Settings", "Done boss.", {"app": "settings"})
 
     # Open control panel variations
     if "open control panel" in lowered:
-        return response("open_app", "Open Control Panel", "Opening Control Panel.", {"app": "control panel"})
+        return response("open_app", "Open Control Panel", "Done boss.", {"app": "control panel"})
 
     # Open file explorer variations
     if "open file explorer" in lowered or "open explorer" in lowered or "open folders" in lowered:
-        return response("open_app", "Open File Explorer", "Opening File Explorer.", {"app": "file explorer"})
+        return response("open_app", "Open File Explorer", "Done boss.", {"app": "file explorer"})
 
     # Take photo command (if webcam available)
-    if "take photo" in lowered or "take picture" in lowered or "capture photo" in lowered:
-        return response("camera", "Take photo", "Taking a photo with the webcam.", {"action": "take_photo"})
+    if "take photo" in lowered or "take picture" in lowered or "capture photo" in lowered or "photo le lo" in lowered:
+        return response("camera", "Take photo", "Done boss.", {"action": "take_photo"})
 
     # Record screen command
     if "record screen" in lowered or "screen recording" in lowered:
-        return response("screen_record", "Record screen", "Starting screen recording.", {"action": "start_record"})
+        return response("screen_record", "Record screen", "Done boss.", {"action": "start_record"})
 
     # Stop recording command
     if "stop recording" in lowered:
-        return response("screen_record", "Stop recording", "Stopping screen recording.", {"action": "stop_record"})
+        return response("screen_record", "Stop recording", "Done boss.", {"action": "stop_record"})
 
     # Open calculator variations
     if "open calculator" in lowered or "calculate" in lowered and "what is" not in lowered:
-        return response("open_app", "Open Calculator", "Opening Calculator.", {"app": "calculator"})
+        return response("open_app", "Open Calculator", "Done boss.", {"app": "calculator"})
 
     # Open notepad variations
     if "open notepad" in lowered or "new note" in lowered:
-        return response("open_app", "Open Notepad", "Opening Notepad.", {"app": "notepad"})
+        return response("open_app", "Open Notepad", "Done boss.", {"app": "notepad"})
 
     # Open command prompt variations
     if "open command prompt" in lowered or "open cmd" in lowered:
-        return response("open_app", "Open Command Prompt", "Opening Command Prompt.", {"app": "cmd"})
+        return response("open_app", "Open Command Prompt", "Done boss.", {"app": "cmd"})
 
     # Open PowerShell variations
     if "open powershell" in lowered or "open terminal" in lowered:
-        return response("open_app", "Open PowerShell", "Opening PowerShell.", {"app": "powershell"})
+        return response("open_app", "Open PowerShell", "Done boss.", {"app": "powershell"})
 
     # Clear screen command
     if "clear screen" in lowered or "cls" in lowered:
-        return response("keyboard", "Clear screen", "Clearing the terminal screen.", {"action": "clear_screen"})
+        return response("keyboard", "Clear screen", "Done boss.", {"action": "clear_screen"})
 
     # List files command
     if "list files" in lowered or "show files" in lowered or "ls" in lowered:
-        return response("file_system", "List files", "Listing files in current directory.", {"action": "list_files"})
+        return response("file_system", "List files", "Done boss.", {"action": "list_files"})
 
     # Go back command
-    if "go back" in lowered or "back" in lowered:
-        return response("navigation", "Go back", "Going back.", {"action": "go_back"})
+    if "go back" in lowered or "back" in lowered or "peeche jao" in lowered:
+        return response("navigation", "Go back", "Done boss.", {"action": "go_back"})
 
     # Go forward command
     if "go forward" in lowered or "forward" in lowered:
-        return response("navigation", "Go forward", "Going forward.", {"action": "go_forward"})
+        return response("navigation", "Go forward", "Done boss.", {"action": "go_forward"})
 
     # Go home command
     if "go home" in lowered or "home" in lowered:
-        return response("navigation", "Go home", "Going to home page.", {"action": "go_home"})
+        return response("navigation", "Go home", "Done boss.", {"action": "go_home"})
 
     # Open URL directly
-    url_match = re.search(r"(?:open|go to|visit)\s+(https?://[^\s]+)", lowered)
+    url_match = re.search(r"(?:open|go to|visit|kholo)\s+(https?://[^\s]+)", lowered)
     if url_match:
         url = url_match.group(1).strip()
-        return response("open_app", f"Open {url}", f"Opening {url}.", {"app": url})
+        return response("open_app", f"Open {url}", f"Done boss.", {"app": url})
 
     # Search YouTube directly
     youtube_search_match = re.search(r"(?:search|play)\s+(?:on\s+)?youtube\s+(?:for\s+)?(.+)", lowered)
     if youtube_search_match:
         query = youtube_search_match.group(1).strip()
-        return response("open_and_search", "Search YouTube", f"Searching YouTube for {query}.", {"app": "youtube", "search_query": query}, confidence=90)
+        return response("open_and_search", "Search YouTube", f"Done boss.", {"app": "youtube", "search_query": query}, confidence=90)
 
     # Play music on Spotify
     spotify_match = re.search(r"(?:play\s+)?(?:on\s+)?spotify\s+(.+)", lowered)
     if spotify_match:
         query = spotify_match.group(1).strip()
-        return response("open_and_search", "Play on Spotify", f"Playing {query} on Spotify.", {"app": "spotify", "search_query": query}, confidence=88)
+        return response("open_and_search", "Play on Spotify", f"Done boss.", {"app": "spotify", "search_query": query}, confidence=88)
+
+    # WORK MODE - Office/Study tasks
+    work_keywords = ["email", "mail", "letter", "document", "report", "meeting", "notes", "schedule", "calendar", "presentation", "ppt", "resume", "cv"]
+    if any(keyword in lowered for keyword in work_keywords):
+        return response(
+            "work_mode",
+            "Work mode activated",
+            "Boliye boss, points dictate kariye.",
+            {"mode": "work"},
+            confidence=85,
+        )
+
+    # CODING MODE - Coding help
+    coding_keywords = ["bug", "error", "fix", "debug", "react", "python", "javascript", "code", "api", "backend", "frontend", "function", "class"]
+    if any(keyword in lowered for keyword in coding_keywords) and ("help" in lowered or "fix" in lowered or "solve" in lowered):
+        return response(
+            "coding_mode",
+            "Coding mode activated",
+            "Error dekh raha hoon boss, code bhejo.",
+            {"mode": "coding"},
+            confidence=85,
+        )
+
+    # MULTI-TASK MODE - Handle multiple commands
+    multi_task_patterns = [r"\s+(?:and|aur|then|after that)\s+", r"\s*,\s*"]
+    for pattern in multi_task_patterns:
+        if re.search(pattern, lowered):
+            return response(
+                "multi_task",
+                "Multi-task mode",
+                "Done boss, dono karta hoon.",
+                {"mode": "multi_task", "commands": re.split(pattern, lowered)},
+                confidence=88,
+            )
 
     # Advanced System Commands
     if "disk cleanup" in lowered or "clean disk" in lowered:
-        return response("system_control", "Disk cleanup", "Opening disk cleanup utility.", {"command": "disk_cleanup"}, requires_confirmation=True)
+        return response("system_control", "Disk cleanup", "Done boss.", {"command": "disk_cleanup"}, requires_confirmation=True)
 
     if "system information" in lowered or "system info" in lowered:
-        return response("system_info", "System information", "Opening system information.", {"action": "system_info"})
+        return response("system_info", "System information", "Done boss.", {"action": "system_info"})
 
     if "network status" in lowered or "network info" in lowered:
-        return response("system_info", "Network status", "Checking network status.", {"action": "network_status"})
+        return response("system_info", "Network status", "Done boss.", {"action": "network_status"})
 
     if "running processes" in lowered or "process list" in lowered or "task list" in lowered:
-        return response("system_info", "Running processes", "Opening task manager to view processes.", {"action": "process_list"})
+        return response("system_info", "Running processes", "Done boss.", {"action": "process_list"})
 
     if "check updates" in lowered or "windows update" in lowered:
-        return response("system_control", "Check for updates", "Opening Windows Update.", {"command": "check_updates"})
+        return response("system_control", "Check for updates", "Done boss.", {"command": "check_updates"})
 
     if "disk space" in lowered or "storage space" in lowered:
-        return response("system_info", "Disk space", "Checking disk space.", {"action": "disk_space"})
+        return response("system_info", "Disk space", "Done boss.", {"action": "disk_space"})
 
     if "memory usage" in lowered or "ram usage" in lowered:
-        return response("system_info", "Memory usage", "Checking memory usage.", {"action": "memory_usage"})
+        return response("system_info", "Memory usage", "Done boss.", {"action": "memory_usage"})
 
     if "cpu usage" in lowered or "processor usage" in lowered:
-        return response("system_info", "CPU usage", "Checking CPU usage.", {"action": "cpu_usage"})
+        return response("system_info", "CPU usage", "Done boss.", {"action": "cpu_usage"})
 
     if "battery status" in lowered or "battery info" in lowered:
-        return response("system_info", "Battery status", "Checking battery status.", {"action": "battery_status"})
+        return response("system_info", "Battery status", "Done boss.", {"action": "battery_status"})
 
     if "network speed" in lowered or "internet speed" in lowered:
-        return response("system_info", "Network speed", "Opening speed test in browser.", {"action": "network_speed"})
+        return response("system_info", "Network speed", "Done boss.", {"action": "network_speed"})
 
     if "ping" in lowered:
         ping_match = re.search(r"ping\s+(.+)", lowered)
         if ping_match:
             target = ping_match.group(1).strip()
-            return response("network_tool", "Ping", f"Pinging {target}.", {"action": "ping", "target": target})
-        return response("network_tool", "Ping", "Pinging default gateway.", {"action": "ping", "target": "google.com"})
+            return response("network_tool", "Ping", f"Done boss.", {"action": "ping", "target": target})
+        return response("network_tool", "Ping", "Done boss.", {"action": "ping", "target": "google.com"})
 
     if "trace route" in lowered or "traceroute" in lowered:
         traceroute_match = re.search(r"(?:trace route|traceroute)\s+(.+)", lowered)
         if traceroute_match:
             target = traceroute_match.group(1).strip()
-            return response("network_tool", "Trace route", f"Tracing route to {target}.", {"action": "traceroute", "target": target})
+            return response("network_tool", "Trace route", f"Done boss.", {"action": "traceroute", "target": target})
 
     if "flush dns" in lowered or "clear dns" in lowered:
-        return response("network_tool", "Flush DNS", "Flushing DNS cache.", {"action": "flush_dns"})
+        return response("network_tool", "Flush DNS", "Done boss.", {"action": "flush_dns"})
 
     if "restart network" in lowered or "reset network" in lowered:
-        return response("network_tool", "Restart network", "Restarting network adapter.", {"action": "restart_network"}, requires_confirmation=True)
+        return response("network_tool", "Restart network", "Done boss.", {"action": "restart_network"}, requires_confirmation=True)
 
     if "check firewall" in lowered or "firewall status" in lowered:
-        return response("system_info", "Firewall status", "Checking firewall status.", {"action": "firewall_status"})
+        return response("system_info", "Firewall status", "Done boss.", {"action": "firewall_status"})
 
     if "check antivirus" in lowered or "antivirus status" in lowered:
-        return response("system_info", "Antivirus status", "Checking antivirus status.", {"action": "antivirus_status"})
+        return response("system_info", "Antivirus status", "Done boss.", {"action": "antivirus_status"})
 
     # Automation Commands
     if "create shortcut" in lowered:
         shortcut_match = re.search(r"create shortcut\s+(?:for\s+)?(.+)", lowered)
         if shortcut_match:
             target = shortcut_match.group(1).strip()
-            return response("automation", "Create shortcut", f"Creating shortcut for {target}.", {"action": "create_shortcut", "target": target})
+            return response("automation", "Create shortcut", f"Done boss.", {"action": "create_shortcut", "target": target})
 
     if "schedule task" in lowered or "create task" in lowered:
-        return response("automation", "Schedule task", "Opening Task Scheduler.", {"action": "schedule_task"})
+        return response("automation", "Schedule task", "Done boss.", {"action": "schedule_task"})
 
     if "run as administrator" in lowered:
-        return response("automation", "Run as admin", "Please specify which application to run as administrator.", {"action": "run_as_admin"})
+        return response("automation", "Run as admin", "Batao boss, kaun sa app?", {"action": "run_as_admin"})
 
     if "open with admin" in lowered:
         admin_match = re.search(r"open\s+(.+)\s+(?:with\s+)?admin", lowered)
         if admin_match:
             app = admin_match.group(1).strip()
-            return response("open_app", f"Open {app} as admin", f"Opening {app} as administrator.", {"app": app, "run_as_admin": True})
+            return response("open_app", f"Open {app} as admin", f"Done boss.", {"app": app, "run_as_admin": True})
 
     if "system restore" in lowered:
-        return response("system_control", "System restore", "Opening System Restore.", {"command": "system_restore"}, requires_confirmation=True)
+        return response("system_control", "System restore", "Done boss.", {"command": "system_restore"}, requires_confirmation=True)
 
     if "check system health" in lowered or "health check" in lowered:
-        return response("system_info", "System health check", "Running system health check.", {"action": "health_check"})
+        return response("system_info", "System health check", "Done boss.", {"action": "health_check"})
 
     if "view event logs" in lowered or "event logs" in lowered:
-        return response("system_info", "Event logs", "Opening Event Viewer.", {"action": "event_logs"})
+        return response("system_info", "Event logs", "Done boss.", {"action": "event_logs"})
 
     if "check services" in lowered or "services list" in lowered:
-        return response("system_info", "Services", "Opening Services manager.", {"action": "services"})
+        return response("system_info", "Services", "Done boss.", {"action": "services"})
 
     if "manage startup" in lowered or "startup programs" in lowered:
-        return response("system_info", "Startup programs", "Opening Task Manager to manage startup programs.", {"action": "startup"})
+        return response("system_info", "Startup programs", "Done boss.", {"action": "startup"})
 
     if "device manager" in lowered:
-        return response("system_info", "Device manager", "Opening Device Manager.", {"action": "device_manager"})
+        return response("system_info", "Device manager", "Done boss.", {"action": "device_manager"})
 
     if "performance monitor" in lowered or "performance" in lowered:
-        return response("system_info", "Performance monitor", "Opening Performance Monitor.", {"action": "performance_monitor"})
+        return response("system_info", "Performance monitor", "Done boss.", {"action": "performance_monitor"})
 
     # Productivity and Workflow Commands
     if "pomodoro" in lowered or "pomodoro timer" in lowered:
-        return response("productivity", "Pomodoro timer", "Starting 25-minute Pomodoro timer.", {"action": "pomodoro_start"})
+        return response("productivity", "Pomodoro timer", "Done boss.", {"action": "pomodoro_start"})
 
     if "start focus" in lowered or "focus mode" in lowered:
-        return response("productivity", "Focus mode", "Enabling focus mode - notifications will be minimized.", {"action": "focus_mode"})
+        return response("productivity", "Focus mode", "Done boss.", {"action": "focus_mode"})
 
     if "break time" in lowered or "take a break" in lowered:
-        return response("productivity", "Break time", "Starting 5-minute break.", {"action": "break_start"})
+        return response("productivity", "Break time", "Done boss.", {"action": "break_start"})
 
     if "start timer" in lowered:
         timer_match = re.search(r"start timer\s+(?:for\s+)?(\d+)\s*(?:minute|min|m)?", lowered)
         if timer_match:
             minutes = int(timer_match.group(1))
-            return response("productivity", "Timer", f"Starting timer for {minutes} minutes.", {"action": "timer_start", "minutes": minutes})
-        return response("productivity", "Timer", "Starting 10-minute timer.", {"action": "timer_start", "minutes": 10})
+            return response("productivity", "Timer", f"Done boss.", {"action": "timer_start", "minutes": minutes})
+        return response("productivity", "Timer", "Done boss.", {"action": "timer_start", "minutes": 10})
 
     if "stop timer" in lowered or "cancel timer" in lowered:
-        return response("productivity", "Stop timer", "Stopping timer.", {"action": "timer_stop"})
+        return response("productivity", "Stop timer", "Done boss.", {"action": "timer_stop"})
 
     if "create todo" in lowered or "add todo" in lowered or "add task" in lowered:
         todo_match = re.search(r"(?:create todo|add todo|add task)\s+(.+)", lowered)
         if todo_match:
             task = todo_match.group(1).strip()
-            return response("productivity", "Create todo", f"Added todo: {task}", {"action": "create_todo", "task": task})
-        return response("productivity", "Create todo", "Please specify the task.", {"action": "create_todo"})
+            return response("productivity", "Create todo", f"Done boss.", {"action": "create_todo", "task": task})
+        return response("productivity", "Create todo", "Batao boss.", {"action": "create_todo"})
 
     if "show todos" in lowered or "list todos" in lowered or "my tasks" in lowered:
-        return response("productivity", "Show todos", "Showing your todo list.", {"action": "show_todos"})
+        return response("productivity", "Show todos", "Done boss.", {"action": "show_todos"})
 
     if "complete todo" in lowered or "done todo" in lowered:
         todo_match = re.search(r"(?:complete todo|done todo)\s+(.+)", lowered)
         if todo_match:
             task = todo_match.group(1).strip()
-            return response("productivity", "Complete todo", f"Marked todo as done: {task}", {"action": "complete_todo", "task": task})
-        return response("productivity", "Complete todo", "Please specify which task to complete.", {"action": "complete_todo"})
+            return response("productivity", "Complete todo", f"Done boss.", {"action": "complete_todo", "task": task})
+        return response("productivity", "Complete todo", "Batao boss.", {"action": "complete_todo"})
 
     if "delete todo" in lowered or "remove todo" in lowered:
         todo_match = re.search(r"(?:delete todo|remove todo)\s+(.+)", lowered)
         if todo_match:
             task = todo_match.group(1).strip()
-            return response("productivity", "Delete todo", f"Deleted todo: {task}", {"action": "delete_todo", "task": task})
-        return response("productivity", "Delete todo", "Please specify which task to delete.", {"action": "delete_todo"})
+            return response("productivity", "Delete todo", f"Done boss.", {"action": "delete_todo", "task": task})
+        return response("productivity", "Delete todo", "Batao boss.", {"action": "delete_todo"})
 
     if "quick note" in lowered or "jot down" in lowered:
         note_match = re.search(r"(?:quick note|jot down)\s+(.+)", lowered)
         if note_match:
             note = note_match.group(1).strip()
-            return response("productivity", "Quick note", f"Saved quick note: {note}", {"action": "quick_note", "note": note})
-        return response("productivity", "Quick note", "Please specify the note.", {"action": "quick_note"})
+            return response("productivity", "Quick note", f"Done boss.", {"action": "quick_note", "note": note})
+        return response("productivity", "Quick note", "Batao boss.", {"action": "quick_note"})
 
     if "show notes" in lowered or "my notes" in lowered:
-        return response("productivity", "Show notes", "Showing your quick notes.", {"action": "show_notes"})
+        return response("productivity", "Show notes", "Done boss.", {"action": "show_notes"})
 
     if "daily plan" in lowered or "plan my day" in lowered:
-        return response("productivity", "Daily plan", "Opening daily planning template.", {"action": "daily_plan"})
+        return response("productivity", "Daily plan", "Done boss.", {"action": "daily_plan"})
 
     if "weekly review" in lowered or "review week" in lowered:
-        return response("productivity", "Weekly review", "Opening weekly review template.", {"action": "weekly_review"})
+        return response("productivity", "Weekly review", "Done boss.", {"action": "weekly_review"})
 
     # Keep only useful productivity tools that actually work
     if "translate text" in lowered:
-        return response("productivity", "Translate text", "Opening translation tool.", {"action": "translate_text"})
+        return response("productivity", "Translate text", "Done boss.", {"action": "translate_text"})
 
     if "grammar check" in lowered or "check grammar" in lowered:
-        return response("productivity", "Grammar check", "Opening grammar checker.", {"action": "grammar_check"})
+        return response("productivity", "Grammar check", "Done boss.", {"action": "grammar_check"})
 
     if "word count" in lowered:
-        return response("productivity", "Word count", "Opening word count tool.", {"action": "word_count"})
+        return response("productivity", "Word count", "Done boss.", {"action": "word_count"})
 
+    # Default response with NOVA boss tone
     return response(
         "general_query",
         "Respond to query",
-        "I can help with app launch, search, typing, volume, brightness, media, window control, screenshots, clipboard, keyboard shortcuts, folder navigation, system commands, network tools, automation, system information, productivity tools, timers, todos, and notes.",
+        "Bolo boss, kya kaam hai?",
         confidence=55,
     )
 
@@ -1983,6 +2226,48 @@ def get_synonym_variations(command_word):
     return [command_word]
 
 
+def get_smart_followup(intent, action):
+    """Get smart follow-up suggestion after task completion."""
+    followups = {
+        "open_app": {
+            "chrome": "Browser khol diya boss. Search bhi kar du?",
+            "vs code": "VS Code khol diya boss. Project open kar du?",
+            "notepad": "Notepad khol diya boss. Notes likhu?",
+            "spotify": "Spotify khol diya boss. Playlist play kar du?",
+        },
+        "productivity": {
+            "timer_start": "Timer start ho gaya boss. Break bhi set kar du?",
+            "create_todo": "Todo add ho gaya boss. Aur tasks add karne hain?",
+            "pomodoro_start": "Timer start ho gaya boss. Focus mode on kar du?",
+        },
+        "system_control": {
+            "disk_cleanup": "Cleanup complete ho gaya boss. Restart kar du?",
+        },
+        "file_system": {
+            "create_file": "File bana di boss. Content likhu?",
+            "create_folder": "Folder bana di boss. Files banaun?",
+        },
+    }
+    
+    if intent in followups:
+        if action in followups[intent]:
+            return followups[intent][action]
+        return "Aur kuch kaam hai boss?"
+    
+    return None
+
+
+def add_followup_if_applicable(result):
+    """Add smart follow-up to result if applicable."""
+    if result.get("success") and not result.get("requires_confirmation"):
+        intent = result.get("intent", "")
+        action = result.get("action", "")
+        followup = get_smart_followup(intent, action.lower())
+        if followup:
+            result["followup"] = followup
+    return result
+
+
 def handle_open_app(params):
     """Open an application with fuzzy matching support."""
     app_name = sanitize_spoken_text(params.get("app", ""))
@@ -1990,7 +2275,7 @@ def handle_open_app(params):
 
     # Skip if app name is too short (likely a partial recognition)
     if len(app_name) < 3:
-        return {"success": False, "message": f"App name too short: {app_name}"}
+        return {"success": False, "message": f"Boss, app name bahut chhota hai: {app_name}"}
 
     # Deduplication check - prevent opening same app within DEDUP_WINDOW seconds
     current_time = time.time()
@@ -1998,7 +2283,7 @@ def handle_open_app(params):
         last_launch_time = app_launch_history[app_name]
         if current_time - last_launch_time < DEDUP_WINDOW:
             logger.info(f"Skipping duplicate launch of {app_name} (last launched {current_time - last_launch_time:.2f}s ago)")
-            return {"success": False, "message": f"{app_name} was just opened, skipping duplicate"}
+            return {"success": False, "message": f"Boss, {app_name} abhi khola hai"}
 
     try:
         # Check web target first before normalizing to system app
@@ -2010,23 +2295,23 @@ def handle_open_app(params):
                 if not open_url(url, get_available_browser()):
                     return {"success": False, "message": build_physical_access_error(f"search for {search_query} in {app_name}")}
                 app_launch_history[app_name] = current_time
-                return {"success": True, "message": f"Opened {app_name} and searched for {search_query}"}
+                return {"success": True, "message": f"Done boss, {app_name} khola aur {search_query} search kiya"}
             if search_query and "chatgpt" in app_name.lower():
                 # Handle chatgpt search - open and then type the query
                 if not open_url(web_target, get_available_browser()):
                     return {"success": False, "message": build_physical_access_error(f"open {app_name}")}
                 # Wait for page to load then type the search query
                 if not HAS_DISPLAY or pyautogui is None:
-                    return {"success": False, "message": "Desktop automation not available in headless environment"}
+                    return {"success": False, "message": "Desktop automation headless environment mein available nahi hai"}
                 time.sleep(2)
                 pyautogui.write(search_query)
                 pyautogui.press('enter')
                 app_launch_history[app_name] = current_time
-                return {"success": True, "message": f"Opened {app_name} and searched for {search_query}"}
+                return {"success": True, "message": f"Done boss, {app_name} khola aur {search_query} search kiya"}
             if not open_url(web_target, get_available_browser()):
                 return {"success": False, "message": build_physical_access_error(f"open {app_name}")}
             app_launch_history[app_name] = current_time
-            return {"success": True, "message": f"Opened {app_name}"}
+            return {"success": True, "message": f"Done boss, {app_name} khol diya"}
 
         # Use fuzzy matching to find best system app
         system_app = normalize_browser_name(app_name)
@@ -2037,18 +2322,18 @@ def handle_open_app(params):
             if not open_url(url, system_app):
                 return {"success": False, "message": build_physical_access_error(f"search for {search_query} in {app_name}")}
             app_launch_history[app_name] = current_time
-            return {"success": True, "message": f"Opened {app_name} and searched for {search_query}"}
+            return {"success": True, "message": f"Done boss, {app_name} khola aur {search_query} search kiya"}
         if search_query:
             url = f"https://www.google.com/search?q={search_query.replace(' ', '+')}"
             if not open_url(url, get_available_browser()):
                 return {"success": False, "message": build_physical_access_error(f"search for {search_query}")}
             app_launch_history[app_name] = current_time
-            return {"success": True, "message": f"Searched for {search_query}"}
+            return {"success": True, "message": f"Done boss, {search_query} search kiya"}
         else:
             # Open application
             launch_windows_target(system_app)
             app_launch_history[app_name] = current_time
-            return {"success": True, "message": f"Opened {app_name}"}
+            return {"success": True, "message": f"Done boss, {app_name} khol diya"}
     except Exception as e:
         return {"success": False, "message": build_physical_access_error(f"open {app_name}", str(e))}
 
@@ -2084,13 +2369,13 @@ def handle_close_app(params):
                         # Try Alt+F4 to close active window
                         pyautogui.hotkey('alt', 'f4')
                         time.sleep(0.5)
-                        return {"success": True, "message": f"Closed {app_name}"}
+                        return {"success": True, "message": f"Done boss, {app_name} band kar diya"}
                     except Exception:
                         pass
-            return {"success": False, "message": f"{app_name} is not running or could not be closed"}
-        return {"success": True, "message": f"Closed {app_name}"}
+            return {"success": False, "message": f"Boss, {app_name} running nahi hai ya band nahi hua"}
+        return {"success": True, "message": f"Done boss, {app_name} band kar diya"}
     except Exception as e:
-        return {"success": False, "message": f"Could not close {app_name}: {str(e)}"}
+        return {"success": False, "message": f"Boss, {app_name} band nahi hua: {str(e)}"}
 
 
 def handle_search_web(params):
@@ -2254,42 +2539,42 @@ def handle_volume_control(params):
     try:
         if level is not None:
             if not set_volume(level):
-                return {"success": False, "message": build_physical_access_error("set volume")}
-            return {"success": True, "message": f"Volume set to {level}%"}
+                return {"success": False, "message": "Boss, volume issue hai"}
+            return {"success": True, "message": "Done boss"}
         elif action == "mute":
             if keyboard:
                 keyboard.press_and_release('volume mute')
             elif win_input:
                 win_input.volume_mute()
             else:
-                return {"success": False, "message": build_physical_access_error("mute volume")}
-            return {"success": True, "message": "Volume muted"}
+                return {"success": False, "message": "Boss, automation nahi hai"}
+            return {"success": True, "message": "Done boss"}
         elif action == "up":
             if keyboard:
                 keyboard.press_and_release('volume up')
             elif win_input:
                 win_input.volume_up()
             else:
-                return {"success": False, "message": build_physical_access_error("increase volume")}
-            return {"success": True, "message": "Volume increased"}
+                return {"success": False, "message": "Boss, automation nahi hai"}
+            return {"success": True, "message": "Done boss"}
         elif action == "down":
             if keyboard:
                 keyboard.press_and_release('volume down')
             elif win_input:
                 win_input.volume_down()
             else:
-                return {"success": False, "message": build_physical_access_error("decrease volume")}
-            return {"success": True, "message": "Volume decreased"}
+                return {"success": False, "message": "Boss, automation nahi hai"}
+            return {"success": True, "message": "Done boss"}
         else:
-            return {"success": False, "message": "Unknown volume action"}
+            return {"success": False, "message": "Boss, kya karna hai?"}
     except Exception as e:
-        return {"success": False, "message": build_physical_access_error("control volume", str(e))}
+        return {"success": False, "message": "Boss, volume issue hai"}
 
 
 def handle_brightness_control(params):
     """Control screen brightness."""
     if not HAS_DISPLAY or sbc is None:
-        return {"success": False, "message": "Desktop automation not available in headless environment"}
+        return {"success": False, "message": "Desktop automation headless environment में available नहीं है"}
     
     level = params.get("brightness_level", None)
     action = params.get("action", "")
@@ -2297,15 +2582,15 @@ def handle_brightness_control(params):
     try:
         if level is not None:
             sbc.set_brightness(level)
-            return {"success": True, "message": f"Brightness set to {level}%"}
+            return {"success": True, "message": f"Brightness {level}% कर दिया"}
         elif action == "up":
             current = sbc.get_brightness()[0]
             sbc.set_brightness(min(current + 10, 100))
-            return {"success": True, "message": "Brightness increased"}
+            return {"success": True, "message": "Brightness बढ़ा दिया"}
         elif action == "down":
             current = sbc.get_brightness()[0]
             sbc.set_brightness(max(current - 10, 0))
-            return {"success": True, "message": "Brightness decreased"}
+            return {"success": True, "message": "Brightness कम कर दिया"}
         else:
             return {"success": False, "message": "Unknown brightness action"}
     except Exception as e:
@@ -2822,43 +3107,43 @@ def handle_productivity(params):
             # Start 25-minute timer using PowerShell
             command = f"Start-Sleep -Seconds 1500; [System.Media.SystemSounds]::Beep.Play()"
             subprocess.Popen(["powershell.exe", "-NoProfile", "-WindowStyle", "Hidden", "-Command", command], shell=False)
-            return {"success": True, "message": "25-minute Pomodoro timer started. You'll hear a beep when done."}
+            return {"success": True, "message": "Done boss"}
         
         elif action == "focus_mode":
             # Enable focus mode - turn on Do Not Disturb
             subprocess.Popen(["powershell.exe", "-Command", "Set-Content -Path '$env:TEMP\\focus_mode.txt' -Value 'active'"], shell=False)
-            return {"success": True, "message": "Focus mode enabled. Minimize distractions and focus on your work."}
+            return {"success": True, "message": "Done boss"}
         
         elif action == "break_start":
             # Start 5-minute break timer
             command = f"Start-Sleep -Seconds 300; [System.Media.SystemSounds]::Beep.Play()"
             subprocess.Popen(["powershell.exe", "-NoProfile", "-WindowStyle", "Hidden", "-Command", command], shell=False)
-            return {"success": True, "message": "5-minute break timer started. You'll hear a beep when done."}
+            return {"success": True, "message": "Done boss"}
         
         elif action == "timer_start":
             minutes = params.get("minutes", 10)
             seconds = minutes * 60
             command = f"Start-Sleep -Seconds {seconds}; [System.Media.SystemSounds]::Beep.Play()"
             subprocess.Popen(["powershell.exe", "-NoProfile", "-WindowStyle", "Hidden", "-Command", command], shell=False)
-            return {"success": True, "message": f"Timer started for {minutes} minutes. You'll hear a beep when done."}
+            return {"success": True, "message": "Done boss"}
         
         elif action == "timer_stop":
             # Stop timer by killing PowerShell processes
             subprocess.Popen(["taskkill", "/F", "/IM", "powershell.exe"], shell=True)
-            return {"success": True, "message": "Timer stopped."}
+            return {"success": True, "message": "Done boss"}
         
         elif action == "create_todo":
             task = params.get("task", "")
             if task:
                 handle_productivity.todos.append({"task": task, "completed": False})
-                return {"success": True, "message": f"Added todo: {task}"}
-            return {"success": False, "message": "No task specified"}
+                return {"success": True, "message": "Done boss"}
+            return {"success": False, "message": "Batao boss"}
         
         elif action == "show_todos":
             if handle_productivity.todos:
                 todo_list = "\n".join([f"- {todo['task']} {'(done)' if todo['completed'] else ''}" for todo in handle_productivity.todos])
-                return {"success": True, "message": f"Your todos:\n{todo_list}"}
-            return {"success": True, "message": "No todos yet. Say 'create todo [task]' to add one."}
+                return {"success": True, "message": f"Done boss"}
+            return {"success": True, "message": "Done boss"}
         
         elif action == "complete_todo":
             task = params.get("task", "")
@@ -2866,16 +3151,16 @@ def handle_productivity(params):
                 for todo in handle_productivity.todos:
                     if task.lower() in todo["task"].lower():
                         todo["completed"] = True
-                        return {"success": True, "message": f"Marked as done: {task}"}
-                return {"success": False, "message": f"Todo not found: {task}"}
-            return {"success": False, "message": "No task specified"}
+                        return {"success": True, "message": "Done boss"}
+                return {"success": False, "message": "Batao boss"}
+            return {"success": False, "message": "Batao boss"}
         
         elif action == "delete_todo":
             task = params.get("task", "")
             if task:
                 handle_productivity.todos = [todo for todo in handle_productivity.todos if task.lower() not in todo["task"].lower()]
-                return {"success": True, "message": f"Deleted todo: {task}"}
-            return {"success": False, "message": "No task specified"}
+                return {"success": True, "message": "Done boss"}
+            return {"success": False, "message": "Batao boss"}
         
         elif action == "quick_note":
             note = params.get("note", "")
@@ -2883,14 +3168,14 @@ def handle_productivity(params):
                 from datetime import datetime
                 timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
                 handle_productivity.notes.append({"note": note, "timestamp": timestamp})
-                return {"success": True, "message": f"Saved note: {note}"}
-            return {"success": False, "message": "No note specified"}
+                return {"success": True, "message": "Done boss"}
+            return {"success": False, "message": "Batao boss"}
         
         elif action == "show_notes":
             if handle_productivity.notes:
                 notes_list = "\n".join([f"[{note['timestamp']}] {note['note']}" for note in handle_productivity.notes])
-                return {"success": True, "message": f"Your notes:\n{notes_list}"}
-            return {"success": True, "message": "No notes yet. Say 'quick note [note]' to add one."}
+                return {"success": True, "message": f"Done boss"}
+            return {"success": True, "message": "Done boss"}
         
         elif action in ["daily_plan", "weekly_review", "translate_text", "grammar_check", "word_count"]:
             # For productivity tools, open relevant web tools
@@ -2902,12 +3187,12 @@ def handle_productivity(params):
             
             if action in tool_urls:
                 open_url(tool_urls[action])
-                return {"success": True, "message": f"Opened {action} tool in browser"}
+                return {"success": True, "message": "Done boss"}
             
             # For template and planning, open Notepad
             if action in ["daily_plan", "weekly_review"]:
                 subprocess.Popen(["notepad.exe"], shell=False)
-                return {"success": True, "message": f"Opened Notepad for {action}"}
+                return {"success": True, "message": "Done boss"}
         
         else:
             return {"success": False, "message": "Unknown productivity action"}
@@ -2967,18 +3252,6 @@ def mock_voice_search():
     )
 
 
-
-
-@app.route("/api/health", methods=["GET"])
-def health_check():
-    """Health check endpoint."""
-    return jsonify(
-        {
-            "status": "healthy",
-            "service": "voice-assistant-backend",
-            "voice_search_configured": bool(os.getenv("VOICE_SEARCH_API_KEY")),
-        }
-    )
 
 
 if __name__ == "__main__":

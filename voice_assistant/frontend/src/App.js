@@ -2,7 +2,8 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import axios from 'axios';
 import {
   Mic, MicOff, Volume2, VolumeX, Trash2, Command, Activity, Cpu, Wifi,
-  AlertCircle, CheckCircle, RefreshCw, Send, Square, Globe
+  AlertCircle, CheckCircle, RefreshCw, Send, Square, Globe,
+  Shield, ShieldAlert, Monitor
 } from 'lucide-react';
 import './App.css';
 
@@ -68,9 +69,11 @@ const App = () => {
   const [currentLang, setCurrentLang] = useState('en-IN');
   const [typedCommand, setTypedCommand] = useState('');
   const [voiceSearchReady, setVoiceSearchReady] = useState(false);
+  const [systemInfo, setSystemInfo] = useState(null);
+  const [showSystemPanel, setShowSystemPanel] = useState(false);
   
 
-  const MIN_CONFIDENCE_THRESHOLD = 0.7;
+  const MIN_CONFIDENCE_THRESHOLD = 0.45;
 
   const quickCommands = [
     // Basic Commands
@@ -203,6 +206,10 @@ const App = () => {
 
   const keepListeningRef = useRef(false);
   const recognitionStartingRef = useRef(false);
+  const networkErrorCountRef = useRef(0);
+  const lastNetworkErrorTimeRef = useRef(0);
+  const errorJustOccurredRef = useRef(false);
+  const stoppingForTtsRef = useRef(false);
 
   const clearSilenceTimer = useCallback(() => {
     if (silenceTimerRef.current) {
@@ -505,11 +512,13 @@ const detectLanguageSwitch = useCallback((command) => {
 
     // Stop recognition when speaking to prevent picking up system voice
     if (recognitionRef.current && recognitionActiveRef.current) {
+      stoppingForTtsRef.current = true;
       try {
         recognitionRef.current.stop();
         console.log('Stopped recognition while speaking');
       } catch (e) {
         console.log('Error stopping recognition:', e);
+        stoppingForTtsRef.current = false;
       }
     }
 
@@ -531,18 +540,16 @@ const detectLanguageSwitch = useCallback((command) => {
       console.log('Finished speaking, resuming recognition');
       // Resume recognition after speaking
       if (keepListeningRef.current && !manualStopRef.current) {
+        // Small delay to let onend handler fire first (which will be skipped due to stoppingForTtsRef)
         setTimeout(() => {
-          if (recognitionRef.current && !recognitionActiveRef.current) {
-            // Directly call recognition start to avoid circular dependency
-            if (recognitionRef.current) {
-              try {
-                recognitionRef.current.start();
-              } catch (e) {
-                console.log('Error starting recognition:', e);
-              }
-            }
+          stoppingForTtsRef.current = false;
+          if (keepListeningRef.current && !recognitionActiveRef.current && !recognitionStartingRef.current) {
+            console.log('Resuming recognition after TTS');
+            safeStartRecognitionRef.current?.(100);
           }
-        }, 150);
+        }, 200);
+      } else {
+        stoppingForTtsRef.current = false;
       }
     };
 
@@ -590,14 +597,16 @@ const detectLanguageSwitch = useCallback((command) => {
           microphoneRef.current = null;
         }
 
-        // Request microphone access with optimized settings to filter system sounds
+        // Request microphone access with optimized settings for distant voice capture
+        // Use a separate stream for visualization to not interfere with recognition
         const stream = await navigator.mediaDevices.getUserMedia({
           audio: {
             echoCancellation: { ideal: true },
             noiseSuppression: { ideal: true },
-            autoGainControl: { ideal: false },
-            sampleRate: { ideal: 44100 },
-            channelCount: { ideal: 1 }
+            autoGainControl: true,
+            sampleRate: { ideal: 48000 },
+            channelCount: { ideal: 1 },
+            voiceIsolation: { ideal: true }
           }
         });
         microphoneRef.current = stream;
@@ -626,67 +635,11 @@ const detectLanguageSwitch = useCallback((command) => {
         console.log('Audio visualization started successfully');
       } catch (err) {
         console.error('Audio visualization failed:', err);
-        setRecognitionError('Microphone access denied or not available');
+        // Don't set recognition error - visualization is optional
+        // Recognition can still work without visualization
       }
     })();
   }, []);
-
-  const safeStartRecognition = useCallback((delay = 0) => {
-    clearRestartTimer();
-
-    const startNow = () => {
-      const rec = recognitionRef.current;
-      if (!rec) {
-        console.error('Recognition ref is null');
-        return;
-      }
-      if (!keepListeningRef.current) {
-        console.log('keepListening is false, not starting recognition');
-        return;
-      }
-      if (recognitionStartingRef.current) {
-        console.log('Recognition already starting, skipping');
-        return;
-      }
-      if (recognitionActiveRef.current) {
-        console.log('Recognition already active, skipping');
-        return;
-      }
-
-      try {
-        console.log('Starting recognition...');
-        recognitionStartingRef.current = true;
-        rec.start();
-      } catch (error) {
-        recognitionStartingRef.current = false;
-        console.error('Recognition start error:', error);
-        clearRestartTimer();
-
-        // Stop recognition if it's already running and restart
-        try {
-          rec.stop();
-        } catch (e) {
-          console.log('Stop error (expected if not running):', e.message);
-        }
-
-        // Immediate retry without delay
-        if (!keepListeningRef.current) return;
-        try {
-          recognitionStartingRef.current = true;
-          recognitionRef.current?.start();
-        } catch (e) {
-          recognitionStartingRef.current = false;
-          console.error('Recognition start retry failed:', e.message);
-        }
-      }
-    };
-
-    if (delay > 0) {
-      restartListeningTimeoutRef.current = setTimeout(startNow, delay);
-    } else {
-      startNow();
-    }
-  }, [clearRestartTimer]);
 
   const startListeningSession = useCallback(() => {
     if (!recognitionRef.current) {
@@ -715,8 +668,8 @@ const detectLanguageSwitch = useCallback((command) => {
     setSystemStatus(prev => ({ ...prev, listening: true }));
 
     console.log('[assistant] mic start');
-    safeStartRecognition(0);
-  }, [clearRestartTimer, clearSilenceTimer, safeStartRecognition]);
+    safeStartRecognitionRef.current?.(0);
+  }, [clearRestartTimer, clearSilenceTimer]);
 
   const stopListeningSession = useCallback((disableBackground = false) => {
     keepListeningRef.current = false;
@@ -764,6 +717,18 @@ const detectLanguageSwitch = useCallback((command) => {
 
     setBackendConnected(false);
     setVoiceSearchReady(false);
+  };
+
+  const fetchSystemInfo = async () => {
+    if (!backendConnected) return;
+    try {
+      const response = await apiClient.current.get('/system-info', { timeout: 10000 });
+      if (response.data.success) {
+        setSystemInfo(response.data.data);
+      }
+    } catch (error) {
+      console.log('[assistant] system info fetch failed', error.message);
+    }
   };
 
   const executeCommand = useCallback(async (intent, parameters, confirmed = false) => {
@@ -906,6 +871,27 @@ const detectLanguageSwitch = useCallback((command) => {
       setAiResponse(result.response || 'Command processed');
       setTranscriptConfidence(1.0);
 
+      // Handle safety rejection from backend
+      if (result.intent === 'safety_rejection') {
+        speakText(result.response);
+        appendCommandHistory(text, result.response, 'safety_rejection');
+        return;
+      }
+
+      // Handle confirmation required from backend
+      if (result.intent === 'confirmation_required') {
+        setConfirmationDialog({
+          message: result.response,
+          actionType: result.parameters?.action_type || 'system_control',
+          originalIntent: result.parameters?.original_intent || '',
+          originalParams: result.parameters?.original_params || {},
+          originalCommand: text
+        });
+        speakText(result.response);
+        appendCommandHistory(text, result.response, 'confirmation_required');
+        return;
+      }
+
       if (result.intent && result.intent !== 'general_query' && result.intent !== 'unknown') {
         await executeCommand(result.intent, result.parameters || {}, false);
       } else {
@@ -955,7 +941,7 @@ const detectLanguageSwitch = useCallback((command) => {
         await processSingleCommand(commands[i]);
         // Small delay between commands
         if (i < commands.length - 1) {
-          await new Promise(resolve => setTimeout(resolve, 150));
+          await new Promise(resolve => setTimeout(resolve, 100));
         }
       }
       return;
@@ -978,8 +964,8 @@ const detectLanguageSwitch = useCallback((command) => {
     const now = Date.now();
     const timeSinceLast = now - lastProcessedTimeRef.current;
 
-    // Skip duplicate commands within 3 seconds
-    if (command === lastProcessedCommandRef.current && timeSinceLast < 3000) {
+    // Skip duplicate commands within 2 seconds
+    if (command === lastProcessedCommandRef.current && timeSinceLast < 2000) {
       console.log('[assistant] Skipping duplicate command:', command, `(${timeSinceLast}ms ago)`);
       return;
     }
@@ -1019,18 +1005,18 @@ const detectLanguageSwitch = useCallback((command) => {
     }
   }, [detectLanguageSwitch, executeLocalAction, handleCommand, normalizeCommandText, normalizeVoiceCommand]);
 
-  const scheduleRecognitionRestart = useCallback(() => {
+  const scheduleRecognitionRestart = useCallback((delay = 100) => {
     if (!keepListeningRef.current || !backgroundModeRef.current) return;
 
     clearRestartTimer();
-    // Restart immediately without delay
-    if (!keepListeningRef.current || recognitionStartingRef.current || recognitionActiveRef.current) {
+    // Prevent restart if already starting or active
+    if (recognitionStartingRef.current || recognitionActiveRef.current) {
       return;
     }
 
-    console.log('[assistant] mic restart');
-    safeStartRecognition(0);
-  }, [clearRestartTimer, safeStartRecognition]);
+    console.log('[assistant] mic restart scheduled', delay);
+    safeStartRecognitionRef.current?.(delay);
+  }, [clearRestartTimer]);
 
   const startRecognitionEngine = useCallback(() => {
     if (!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
@@ -1056,6 +1042,8 @@ const detectLanguageSwitch = useCallback((command) => {
       setIsListening(true);
       setSystemStatus(prev => ({ ...prev, listening: true }));
       setRecognitionError(null);
+      // Reset network error counter on successful start
+      networkErrorCountRef.current = 0;
       console.log('🎤 Mic started successfully');
       // Start audio visualization in background without blocking
       startAudioVisualization();
@@ -1067,16 +1055,29 @@ const detectLanguageSwitch = useCallback((command) => {
       setSystemStatus(prev => ({ ...prev, listening: false }));
       console.log('🔁 Recognition ended');
 
+      // Don't restart if an error just occurred (error handler already scheduled restart)
+      if (errorJustOccurredRef.current) {
+        console.log('Error just occurred, skipping onend restart');
+        errorJustOccurredRef.current = false;
+        return;
+      }
+
+      // Don't restart if we stopped for TTS (TTS onend will handle it)
+      if (stoppingForTtsRef.current) {
+        console.log('Stopped for TTS, skipping onend restart - TTS will resume');
+        return;
+      }
+
       if (keepListeningRef.current && backgroundModeRef.current && !manualStopRef.current) {
         console.log('🔄 Scheduling recognition restart');
-        scheduleRecognitionRestart();
+        scheduleRecognitionRestart(100);
       }
     };
 
     rec.onresult = (event) => {
       const result = event.results[event.results.length - 1];
       const transcriptText = normalizeCommandText(result[0].transcript);
-      const confidence = result[0].confidence || 0.8;
+      const confidence = result[0].confidence || 0.5;
 
       setTranscript(transcriptText);
       setTranscriptConfidence(confidence);
@@ -1094,7 +1095,8 @@ const detectLanguageSwitch = useCallback((command) => {
       if (result.isFinal && transcriptText.length > 0) {
         clearSilenceTimer();
         console.log('Processing final result:', transcriptText);
-        handleCommandFast(transcriptText);
+        // Use ref to get latest handleCommandFast
+        handleCommandRef.current?.(transcriptText);
         pendingTranscriptRef.current = '';
         return;
       }
@@ -1108,9 +1110,10 @@ const detectLanguageSwitch = useCallback((command) => {
 
           console.log('Processing stable interim result:', pendingTranscript);
           setInterimTranscript('');
-          handleCommandFast(pendingTranscript);
+          // Use ref to get latest handleCommandFast
+          handleCommandRef.current?.(pendingTranscript);
           pendingTranscriptRef.current = '';
-        }, 225);
+        }, 300);
       }
     };
 
@@ -1138,39 +1141,87 @@ const detectLanguageSwitch = useCallback((command) => {
 
       if (event.error === 'no-speech') {
         console.log('No speech detected, will restart if in background mode...');
+        errorJustOccurredRef.current = true;
         if (keepListeningRef.current && backgroundModeRef.current && !manualStopRef.current) {
-          scheduleRecognitionRestart();
+          scheduleRecognitionRestart(50);
+        }
+        return;
+      }
+
+      if (event.error === 'aborted') {
+        console.log('Recognition aborted, restarting if needed...');
+        errorJustOccurredRef.current = true;
+        if (keepListeningRef.current && backgroundModeRef.current && !manualStopRef.current) {
+          scheduleRecognitionRestart(150);
         }
         return;
       }
 
       if (event.error === 'network') {
-        console.log('Network error, speech recognition requires internet connection');
-        setRecognitionError('Network error. Please check your internet connection.');
+        errorJustOccurredRef.current = true;
+        const now = Date.now();
+        const timeSinceLastError = now - lastNetworkErrorTimeRef.current;
+        const isOnline = navigator.onLine;
+        
+        // Reset counter if it's been a while since last network error
+        if (timeSinceLastError > 30000) {
+          networkErrorCountRef.current = 0;
+        }
+        
+        networkErrorCountRef.current++;
+        lastNetworkErrorTimeRef.current = now;
+        
+        console.log('Network error #' + networkErrorCountRef.current + ', online=' + isOnline + ', speech recognition requires internet connection');
+        
+        // If browser reports offline, show different message and retry when back online
+        if (!isOnline) {
+          setRecognitionError('You are offline. Recognition will resume when connection is restored.');
+          return;
+        }
+        
+        // If too many network errors, pause longer before retrying
+        if (networkErrorCountRef.current > 5) {
+          setRecognitionError('Network issues detected. Retrying in 10 seconds...');
+          if (keepListeningRef.current && backgroundModeRef.current && !manualStopRef.current) {
+            scheduleRecognitionRestart(10000);
+          }
+          return;
+        }
+        
+        if (networkErrorCountRef.current > 3) {
+          setRecognitionError('Network error. Retrying... (' + networkErrorCountRef.current + '/5)');
+        } else {
+          setRecognitionError('Network error. Please check your internet connection.');
+        }
+        
         if (keepListeningRef.current && backgroundModeRef.current && !manualStopRef.current) {
-          scheduleRecognitionRestart();
+          // Exponential backoff: 1s, 2s, 4s, 8s
+          const backoffDelay = Math.min(1000 * Math.pow(2, networkErrorCountRef.current - 1), 8000);
+          scheduleRecognitionRestart(backoffDelay);
         }
         return;
       }
 
       if (event.error === 'audio-capture') {
         console.log('Audio capture error, microphone may be in use');
+        errorJustOccurredRef.current = true;
         setRecognitionError('Audio capture error. Microphone may be in use by another application.');
         if (keepListeningRef.current && backgroundModeRef.current && !manualStopRef.current) {
-          scheduleRecognitionRestart();
+          scheduleRecognitionRestart(1000);
         }
         return;
       }
 
       // For other errors, try to restart if in background mode
       console.log('Unknown error, attempting restart if in background mode');
+      errorJustOccurredRef.current = true;
       if (keepListeningRef.current && backgroundModeRef.current && !manualStopRef.current) {
-        scheduleRecognitionRestart();
+        scheduleRecognitionRestart(300);
       }
     };
 
     return rec;
-  }, [clearSilenceTimer, handleCommandFast, logClientEvent, normalizeCommandText, scheduleRecognitionRestart, startAudioVisualization]);
+  }, [clearSilenceTimer, logClientEvent, normalizeCommandText, scheduleRecognitionRestart, startAudioVisualization]);
 
   useEffect(() => {
     speakTextRef.current = speakText;
@@ -1178,15 +1229,72 @@ const detectLanguageSwitch = useCallback((command) => {
   }, [handleCommandFast, speakText]);
 
   useEffect(() => {
-    checkBackendConnection();
-    const interval = setInterval(checkBackendConnection, 30000);
+    checkBackendConnection().then(() => {
+      fetchSystemInfo();
+    });
+    const interval = setInterval(() => {
+      checkBackendConnection().then(() => {
+        fetchSystemInfo();
+      });
+    }, 30000);
     return () => clearInterval(interval);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
-    const rec = startRecognitionEngine();
+    // Listen for online/offline events
+    const handleOnline = () => {
+      console.log('Browser is online, resuming recognition if needed');
+      setRecognitionError(null);
+      if (keepListeningRef.current && !recognitionActiveRef.current && !recognitionStartingRef.current) {
+        networkErrorCountRef.current = 0;
+        safeStartRecognitionRef.current?.(500);
+      }
+    };
+
+    const handleOffline = () => {
+      console.log('Browser is offline');
+      setRecognitionError('You are offline. Recognition will resume when connection is restored.');
+    };
+
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
 
     return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    // Initialize recognition engine and auto-start once on mount
+    let mounted = true;
+    let rec = null;
+
+    const initAndStart = async () => {
+      // Small delay to ensure DOM is ready
+      await new Promise(resolve => setTimeout(resolve, 300));
+      if (!mounted) return;
+
+      // Initialize recognition engine with handlers
+      rec = startRecognitionEngine();
+
+      // Start recognition
+      await new Promise(resolve => setTimeout(resolve, 100));
+      if (!mounted) return;
+
+      if (recognitionRef.current && !recognitionActiveRef.current && !recognitionStartingRef.current) {
+        console.log('[assistant] Auto-starting recognition on mount');
+        keepListeningRef.current = true;
+        safeStartRecognitionRef.current?.(0);
+      }
+    };
+
+    initAndStart();
+
+    return () => {
+      mounted = false;
       if (rec) {
         try {
           rec.onend = null;
@@ -1206,15 +1314,8 @@ const detectLanguageSwitch = useCallback((command) => {
       manualStopRef.current = true;
       stopAudioVisualization();
     };
-  }, [clearRestartTimer, clearSilenceTimer, startRecognitionEngine, stopAudioVisualization]);
-
-  useEffect(() => {
-    // Auto-start recognition if not already started
-    if (recognitionRef.current && !recognitionActiveRef.current && !recognitionStartingRef.current) {
-      console.log('[assistant] Auto-starting recognition on mount');
-      safeStartRecognition(0);
-    }
-  }, [safeStartRecognition]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const toggleListening = () => {
     if (!recognitionRef.current) {
@@ -1243,7 +1344,7 @@ const detectLanguageSwitch = useCallback((command) => {
         clearRestartListeningTimeout();
       } else if (isListeningRef.current && !recognitionActiveRef.current) {
         keepListeningRef.current = true;
-        safeStartRecognition(0);
+        safeStartRecognitionRef.current?.(0);
       }
       return next;
     });
@@ -1273,11 +1374,22 @@ const detectLanguageSwitch = useCallback((command) => {
   const handleConfirmation = async (confirmed) => {
     if (confirmationDialog) {
       if (confirmed) {
-        await executeCommand(confirmationDialog.intent, confirmationDialog.parameters, true);
+        // Use original intent and params from the backend's parsed command
+        const intent = confirmationDialog.originalIntent || confirmationDialog.actionType;
+        const params = confirmationDialog.originalParams || {};
+        
+        if (intent) {
+          await executeCommand(intent, params, true);
+        } else {
+          const errorMsg = 'Could not determine action to execute.';
+          setAiResponse(errorMsg);
+          speakText(errorMsg);
+        }
       } else {
-        const cancelMsg = 'Action cancelled.';
+        const cancelMsg = 'Action cancelled by user.';
         setAiResponse(cancelMsg);
         speakText(cancelMsg);
+        appendCommandHistory(confirmationDialog.originalCommand || 'Command', cancelMsg, 'cancelled');
       }
       setConfirmationDialog(null);
     }
@@ -1309,17 +1421,24 @@ const detectLanguageSwitch = useCallback((command) => {
       <header className="app-header">
         <div className="logo">
           <Command size={32} />
-          <h1>Voice Assistant</h1>
+          <h1>NOVA AI OS</h1>
         </div>
         <div className="header-controls">
           <div className={`mode-indicator ${backgroundMode ? 'enabled' : 'disabled'}`}>
             <Activity size={16} />
-            <span>{backgroundMode ? 'Continuous Mode: ON' : 'Continuous Mode: OFF'}</span>
+            <span>{backgroundMode ? 'Continuous: ON' : 'Continuous: OFF'}</span>
           </div>
           <div className="mode-indicator language">
             <Globe size={16} />
             <span>{currentLang}</span>
           </div>
+          <button
+            className="icon-btn"
+            onClick={() => setShowSystemPanel(!showSystemPanel)}
+            title="System Information"
+          >
+            <Monitor size={20} />
+          </button>
           <button
             className="icon-btn"
             onClick={() => setTtsEnabled(!ttsEnabled)}
@@ -1341,12 +1460,71 @@ const detectLanguageSwitch = useCallback((command) => {
           >
             {backgroundMode ? 'BG On' : 'BG Off'}
           </button>
+          <div className="status-indicator safety" title="Safety validation active">
+            <Shield size={16} />
+            <span>Safe</span>
+          </div>
           <div className={`status-indicator ${backendConnected ? 'connected' : 'disconnected'}`}>
             <Wifi size={16} />
             <span>{backendConnected ? 'Connected' : 'Offline'}</span>
           </div>
         </div>
       </header>
+
+      {/* System Info Panel */}
+      {showSystemPanel && systemInfo && (
+        <div className="system-panel">
+          <h4><Monitor size={18} /> System Info</h4>
+          <div className="system-panel-row">
+            <span className="system-panel-label">Platform</span>
+            <span className="system-panel-value">{systemInfo.platform}</span>
+          </div>
+          <div className="system-panel-row">
+            <span className="system-panel-label">Version</span>
+            <span className="system-panel-value">{systemInfo.platform_version}</span>
+          </div>
+          <div className="system-panel-row">
+            <span className="system-panel-label">Architecture</span>
+            <span className="system-panel-value">{systemInfo.architecture}</span>
+          </div>
+          {systemInfo.memory_total && (
+            <>
+              <div className="system-panel-row">
+                <span className="system-panel-label">Memory</span>
+                <span className="system-panel-value">{systemInfo.memory_available} / {systemInfo.memory_total}</span>
+              </div>
+              <div className="system-panel-row">
+                <span className="system-panel-label">Memory Usage</span>
+                <span className="system-panel-value">{systemInfo.memory_percent}</span>
+              </div>
+            </>
+          )}
+          {systemInfo.disk_total && (
+            <>
+              <div className="system-panel-row">
+                <span className="system-panel-label">Disk</span>
+                <span className="system-panel-value">{systemInfo.disk_free} / {systemInfo.disk_total}</span>
+              </div>
+              <div className="system-panel-row">
+                <span className="system-panel-label">Disk Usage</span>
+                <span className="system-panel-value">{systemInfo.disk_percent}</span>
+              </div>
+            </>
+          )}
+          {systemInfo.cpu_usage && (
+            <div className="system-panel-row">
+              <span className="system-panel-label">CPU</span>
+              <span className="system-panel-value">{systemInfo.cpu_usage}</span>
+            </div>
+          )}
+          {systemInfo.battery_percent && (
+            <div className="system-panel-row">
+              <span className="system-panel-label">Battery</span>
+              <span className="system-panel-value">{systemInfo.battery_percent} {systemInfo.battery_plugged ? '(Plugged)' : ''}</span>
+            </div>
+          )}
+        </div>
+      )}
 
       <main className="app-main">
         <div className="main-interface">
@@ -1519,6 +1697,20 @@ const detectLanguageSwitch = useCallback((command) => {
                 <div className="response-warning">
                   <AlertCircle size={16} />
                   <span>Mic issue: {recognitionError}</span>
+                  {recognitionError.includes('Network') || recognitionError.includes('offline') ? (
+                    <button
+                      onClick={() => {
+                        networkErrorCountRef.current = 0;
+                        setRecognitionError(null);
+                        if (!recognitionActiveRef.current && !recognitionStartingRef.current) {
+                          safeStartRecognitionRef.current?.(0);
+                        }
+                      }}
+                      style={{ marginLeft: '10px', padding: '4px 8px', fontSize: '12px', cursor: 'pointer' }}
+                    >
+                      <RefreshCw size={12} /> Retry Now
+                    </button>
+                  ) : null}
                 </div>
               )}
             </div>
@@ -1593,20 +1785,23 @@ const detectLanguageSwitch = useCallback((command) => {
       {confirmationDialog && (
         <div className="confirmation-overlay">
           <div className="confirmation-dialog">
-            <h3>Confirmation Required</h3>
-            <p>{confirmationDialog.message}</p>
+            <div className="confirmation-header">
+              <ShieldAlert size={28} color="#ff6b6b" />
+              <h3>Confirmation Required</h3>
+            </div>
+            <p className="confirmation-message">{confirmationDialog.message}</p>
             <div className="confirmation-buttons">
-              <button
-                className="confirm-btn confirm"
-                onClick={() => handleConfirmation(true)}
-              >
-Confirm
-              </button>
               <button
                 className="confirm-btn cancel"
                 onClick={() => handleConfirmation(false)}
               >
-Cancel
+                <Square size={16} /> Cancel
+              </button>
+              <button
+                className="confirm-btn confirm"
+                onClick={() => handleConfirmation(true)}
+              >
+                <CheckCircle size={16} /> Confirm
               </button>
             </div>
           </div>
@@ -1615,7 +1810,7 @@ Cancel
 
 
       <footer className="app-footer">
-        <p>Voice-Controlled Laptop Assistant - Local voice mode</p>
+        <p>NOVA AI OS v2.0 - Multilingual AI Assistant for Windows, macOS & Linux</p>
       </footer>
     </div>
   );

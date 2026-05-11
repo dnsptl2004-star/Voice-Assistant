@@ -136,6 +136,13 @@
   border-color: rgba(255, 133, 151, 0.24);
 }
 
+.status-indicator.safety {
+  background: rgba(14, 65, 102, 0.28);
+  color: #8ecff3;
+  border-color: rgba(90, 190, 224, 0.24);
+  cursor: help;
+}
+
 .mode-indicator {
   background: rgba(255, 255, 255, 0.06);
   color: #d6edff;
@@ -883,9 +890,70 @@
 }
 
 .confirmation-dialog h3 {
-  margin-bottom: 18px;
+  margin-bottom: 0;
   color: #f7fcff;
   font-size: 1.42rem;
+}
+
+.confirmation-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.confirmation-message {
+  color: rgba(255, 107, 107, 0.9);
+  font-weight: 500;
+  margin-bottom: 24px;
+  padding: 16px;
+  background: rgba(255, 107, 107, 0.08);
+  border-radius: 14px;
+  border: 1px solid rgba(255, 107, 107, 0.15);
+}
+
+/* System Panel Styles */
+.system-panel {
+  position: fixed;
+  right: 20px;
+  top: 90px;
+  width: min(90vw, 340px);
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+  padding: 24px;
+  border-radius: 20px;
+  border: 1px solid rgba(160, 207, 255, 0.12);
+  background: linear-gradient(180deg, rgba(12, 18, 31, 0.98), rgba(7, 12, 22, 0.98));
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+  z-index: 50;
+  backdrop-filter: blur(20px);
+}
+
+.system-panel h4 {
+  margin: 0 0 16px 0;
+  color: #8ae4ff;
+  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.system-panel-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(160, 207, 255, 0.06);
+  font-size: 0.9rem;
+}
+
+.system-panel-label {
+  color: rgba(221, 235, 247, 0.6);
+}
+
+.system-panel-value {
+  color: #edf8ff;
+  font-weight: 500;
 }
 
 /* Authentication Modal Styles */

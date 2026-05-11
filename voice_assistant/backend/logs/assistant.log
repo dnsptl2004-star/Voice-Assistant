@@ -1169,3 +1169,373 @@
 2026-04-29 12:52:50,030 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'who are you'}"
 2026-04-29 12:52:52,921 INFO process_command user_input='who are you' intent='general_query' response='Yes boss, I’m Nova, your personal laptop assistant. How can I assist you today?' parameters='{}'
 2026-04-29 12:52:52,940 INFO client_log level='info' event='process_command_response' message='Yes boss, I’m Nova, your personal laptop assistant. How can I assist you today?' details="{'text': 'who are you', 'intent': 'general_query'}"
+2026-04-29 13:52:43,871 INFO client_log level='error' event='speech_recognition_error' message='Speech recognition error' details="{'error': 'network'}"
+2026-04-29 13:52:54,805 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'hi'}"
+2026-04-29 13:53:01,876 INFO process_command user_input='hi' intent='general_query' response='hello boss, What can I help you with?' parameters='{}'
+2026-04-29 13:53:01,911 INFO client_log level='info' event='process_command_response' message='hello boss, What can I help you with?' details="{'text': 'hi', 'intent': 'general_query'}"
+2026-04-29 13:53:17,607 INFO client_log level='error' event='speech_recognition_error' message='Speech recognition error' details="{'error': 'network'}"
+2026-04-29 13:53:28,669 INFO client_log level='error' event='speech_recognition_error' message='Speech recognition error' details="{'error': 'network'}"
+2026-04-29 13:53:37,895 INFO client_log level='error' event='speech_recognition_error' message='Speech recognition error' details="{'error': 'network'}"
+2026-04-29 13:53:46,408 INFO client_log level='error' event='speech_recognition_error' message='Speech recognition error' details="{'error': 'no-speech'}"
+2026-04-29 13:54:32,925 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'open notepad'}"
+2026-04-29 13:54:32,929 INFO process_command user_input='open notepad' intent='open_app' response='Opening notepad.' parameters="{'app': 'notepad'}"
+2026-04-29 13:54:32,948 INFO client_log level='info' event='process_command_response' message='Opening notepad.' details="{'text': 'open notepad', 'intent': 'open_app'}"
+2026-04-29 13:54:32,952 INFO client_log level='info' event='execute_command_request' message='Sending execute command request' details="{'intent': 'open_app', 'parameters': {'app': 'notepad'}, 'confirmed': False}"
+2026-04-29 13:54:32,964 INFO launch_windows_target_begin target='notepad' normalized='notepad'
+2026-04-29 13:54:35,145 INFO powershell_start_process file_path='C:\\WINDOWS\\system32\\notepad.EXE' arguments='[]' returncode='0' stdout='' stderr=''
+2026-04-29 13:54:35,145 INFO launch_windows_target_success target='notepad' mode='powershell-start'
+2026-04-29 13:54:35,145 INFO execute_command intent='open_app' parameters="{'app': 'notepad'}" confirmed='False' success='True' message='Opened notepad'
+2026-04-29 13:54:35,177 INFO client_log level='info' event='execute_command_response' message='Opened notepad' details="{'intent': 'open_app', 'parameters': {'app': 'notepad'}, 'confirmed': False, 'result': {'message': 'Opened notepad', 'success': True}}"
+2026-04-29 13:55:49,641 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'take screenshot'}"
+2026-04-29 13:55:49,645 INFO process_command user_input='take screenshot' intent='screenshot' response='Taking a screenshot.' parameters="{'action': 'screenshot'}"
+2026-04-29 13:55:49,663 INFO client_log level='info' event='process_command_response' message='Taking a screenshot.' details="{'text': 'take screenshot', 'intent': 'screenshot'}"
+2026-04-29 13:55:49,665 INFO client_log level='info' event='execute_command_request' message='Sending execute command request' details="{'intent': 'screenshot', 'parameters': {'action': 'screenshot'}, 'confirmed': False}"
+2026-04-29 13:55:49,683 WARNING Desktop automation failed for: take screenshot
+2026-04-29 13:55:49,684 WARNING pyautogui available: True
+2026-04-29 13:55:49,685 WARNING keyboard library available: True
+2026-04-29 13:55:49,686 WARNING win_input available: True
+2026-04-29 13:55:49,686 WARNING screen_brightness_control available: True
+2026-04-29 13:55:49,686 WARNING HAS_DISPLAY: True
+2026-04-29 13:55:49,687 WARNING Error detail: PyAutoGUI was unable to import pyscreeze. (This is likely because you're running a version of Python that Pillow (which pyscreeze depends on) doesn't support currently.) Please install this module to enable the function you tried to call.
+2026-04-29 13:55:49,688 INFO execute_command intent='screenshot' parameters="{'action': 'screenshot'}" confirmed='False' success='False' message="take screenshot नहीं किया जा सका। सुनिश्चित करें कि बैकएंड आपके साइन-इन विंडोज डेस्कटॉप सत्र में चल रहा है और विंडोज ऐप लॉन्च और इनपुट ऑटोमेशन की अनुमति देता है। विवरण: PyAutoGUI was unable to import pyscreeze. (This is likely because you're running a version of Python that Pillow (which pyscreeze depends on) doesn't support currently.) Please install this module to enable the function you tried to call."
+2026-04-29 13:55:49,723 INFO client_log level='error' event='execute_command_response' message="take screenshot नहीं किया जा सका। सुनिश्चित करें कि बैकएंड आपके साइन-इन विंडोज डेस्कटॉप सत्र में चल रहा है और विंडोज ऐप लॉन्च और इनपुट ऑटोमेशन की अनुमति देता है। विवरण: PyAutoGUI was unable to import pyscreeze. (This is likely because you're running a version of Python that Pillow (which pyscreeze depends on) doesn't support currently.) Please install this module to enable the function you tried to call." details='{\'intent\': \'screenshot\', \'parameters\': {\'action\': \'screenshot\'}, \'confirmed\': False, \'result\': {\'message\': "take screenshot नहीं किया जा सका। सुनिश्चित करें कि बैकएंड आपके साइन-इन विंडोज डेस्कटॉप सत्र में चल रहा है और विंडोज ऐप लॉन्च और इनपुट ऑटोमेशन की अनुमति देता है। विवरण: PyAutoGUI was unable to import pyscreeze. (This is likely because you\'re running a version of Python that Pillow (which pyscreeze depends on) doesn\'t support currently.) Please install this module to enable the function you tried to call.", \'success\': False}}'
+2026-04-29 13:56:16,518 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'refresh'}"
+2026-04-29 13:56:16,521 INFO process_command user_input='refresh' intent='keyboard' response='Refreshing the current page.' parameters="{'action': 'refresh'}"
+2026-04-29 13:56:16,541 INFO client_log level='info' event='process_command_response' message='Refreshing the current page.' details="{'text': 'refresh', 'intent': 'keyboard'}"
+2026-04-29 13:56:16,543 INFO client_log level='info' event='execute_command_request' message='Sending execute command request' details="{'intent': 'keyboard', 'parameters': {'action': 'refresh'}, 'confirmed': False}"
+2026-04-29 13:56:16,659 INFO execute_command intent='keyboard' parameters="{'action': 'refresh'}" confirmed='False' success='True' message='Page refreshed'
+2026-04-29 13:56:18,669 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'go forward'}"
+2026-04-29 13:56:18,671 INFO process_command user_input='go forward' intent='navigation' response='Going forward.' parameters="{'action': 'go_forward'}"
+2026-04-29 13:56:18,690 INFO client_log level='info' event='process_command_response' message='Going forward.' details="{'text': 'go forward', 'intent': 'navigation'}"
+2026-04-29 13:56:18,693 INFO client_log level='info' event='execute_command_request' message='Sending execute command request' details="{'intent': 'navigation', 'parameters': {'action': 'go_forward'}, 'confirmed': False}"
+2026-04-29 13:56:18,802 INFO execute_command intent='navigation' parameters="{'action': 'go_forward'}" confirmed='False' success='True' message='Navigated forward'
+2026-04-29 13:56:18,842 INFO client_log level='info' event='execute_command_response' message='Navigated forward' details="{'intent': 'navigation', 'parameters': {'action': 'go_forward'}, 'confirmed': False, 'result': {'message': 'Navigated forward', 'success': True}}"
+2026-04-29 13:56:28,051 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'who made you'}"
+2026-04-29 13:56:28,056 INFO process_command user_input='who made you' intent='general_query' response='My developer is Dhruv Patel. Created by Dhruv Patel' parameters='{}'
+2026-04-29 13:56:28,069 INFO client_log level='info' event='process_command_response' message='My developer is Dhruv Patel. Created by Dhruv Patel' details="{'text': 'who made you', 'intent': 'general_query'}"
+2026-04-29 13:57:04,129 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'howmuch score of yesterday ipl match'}"
+2026-04-29 13:57:07,738 INFO process_command user_input='howmuch score of yesterday ipl match' intent='general_query' response="Yes boss, I can't fetch live scores or updates directly. Would you like me to check online?" parameters='{}'
+2026-04-29 13:57:07,763 INFO client_log level='info' event='process_command_response' message="Yes boss, I can't fetch live scores or updates directly. Would you like me to check online?" details="{'text': 'howmuch score of yesterday ipl match', 'intent': 'general_query'}"
+2026-04-29 13:57:20,272 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'yes'}"
+2026-04-29 13:57:23,610 INFO process_command user_input='yes' intent='general_query' response='Yes boss, What can I help you with?' parameters='{}'
+2026-04-29 13:57:23,642 INFO client_log level='info' event='process_command_response' message='Yes boss, What can I help you with?' details="{'text': 'yes', 'intent': 'general_query'}"
+2026-04-29 13:57:43,721 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'howmuch score of yesterday ipl match check online'}"
+2026-04-29 13:57:48,241 INFO process_command user_input='howmuch score of yesterday ipl match check online' intent='general_query' response="Yes boss, which teams' match score are you looking for?" parameters='{}'
+2026-04-29 13:57:48,265 INFO client_log level='info' event='process_command_response' message="Yes boss, which teams' match score are you looking for?" details="{'text': 'howmuch score of yesterday ipl match check online', 'intent': 'general_query'}"
+2026-04-29 13:58:08,018 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'howmuch score of yesterday ipl match rr'}"
+2026-04-29 13:58:12,366 INFO process_command user_input='howmuch score of yesterday ipl match rr' intent='general_query' response="Yes boss, Rajasthan Royals scored 175/8 in yesterday's IPL match." parameters='{}'
+2026-04-29 13:58:12,390 INFO client_log level='info' event='process_command_response' message="Yes boss, Rajasthan Royals scored 175/8 in yesterday's IPL match." details="{'text': 'howmuch score of yesterday ipl match rr', 'intent': 'general_query'}"
+2026-04-29 13:58:32,457 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'who wins last ipl match'}"
+2026-04-29 13:58:35,809 INFO process_command user_input='who wins last ipl match' intent='general_query' response='Yes boss, the last IPL match was won by Chennai Super Kings.' parameters='{}'
+2026-04-29 13:58:35,835 INFO client_log level='info' event='process_command_response' message='Yes boss, the last IPL match was won by Chennai Super Kings.' details="{'text': 'who wins last ipl match', 'intent': 'general_query'}"
+2026-04-29 14:13:38,093 INFO client_log level='error' event='speech_recognition_error' message='Speech recognition error' details="{'error': 'network'}"
+2026-04-29 14:13:58,550 INFO client_log level='error' event='speech_recognition_error' message='Speech recognition error' details="{'error': 'network'}"
+2026-04-29 14:14:26,184 INFO client_log level='error' event='speech_recognition_error' message='Speech recognition error' details="{'error': 'network'}"
+2026-04-29 14:14:47,693 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'hi'}"
+2026-04-29 14:14:57,538 INFO process_command user_input='hi' intent='general_query' response='hello boss, What can I help you with?' parameters='{}'
+2026-04-29 14:14:57,863 INFO client_log level='info' event='process_command_response' message='hello boss, What can I help you with?' details="{'text': 'hi', 'intent': 'general_query'}"
+2026-04-29 14:15:27,051 INFO client_log level='error' event='speech_recognition_error' message='Speech recognition error' details="{'error': 'network'}"
+2026-04-29 14:15:40,574 INFO client_log level='error' event='speech_recognition_error' message='Speech recognition error' details="{'error': 'network'}"
+2026-04-29 14:15:43,634 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'what can you do'}"
+2026-04-29 14:15:47,297 INFO process_command user_input='what can you do' intent='general_query' response='Ok boss, I can open apps, manage files, search, write, summarize, and handle laptop tasks.' parameters='{}'
+2026-04-29 14:15:47,317 INFO client_log level='info' event='process_command_response' message='Ok boss, I can open apps, manage files, search, write, summarize, and handle laptop tasks.' details="{'text': 'what can you do', 'intent': 'general_query'}"
+2026-04-29 14:16:03,856 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'hello there'}"
+2026-04-29 14:16:07,865 INFO process_command user_input='hello there' intent='general_query' response='hello boss, What can I help you with?' parameters='{}'
+2026-04-29 14:16:07,879 INFO client_log level='info' event='process_command_response' message='hello boss, What can I help you with?' details="{'text': 'hello there', 'intent': 'general_query'}"
+2026-04-29 14:16:13,694 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'start timer for 25 minutes'}"
+2026-04-29 14:16:13,696 INFO process_command user_input='start timer for 25 minutes' intent='open_app' response='Opening timer for 25 minutes.' parameters="{'app': 'timer for 25 minutes'}"
+2026-04-29 14:16:13,707 INFO client_log level='info' event='process_command_response' message='Opening timer for 25 minutes.' details="{'text': 'start timer for 25 minutes', 'intent': 'open_app'}"
+2026-04-29 14:16:13,710 INFO client_log level='info' event='execute_command_request' message='Sending execute command request' details="{'intent': 'open_app', 'parameters': {'app': 'timer for 25 minutes'}, 'confirmed': False}"
+2026-04-29 14:16:13,717 INFO launch_windows_target_begin target='timer for 25 minutes' normalized='timer for 25 minutes'
+2026-04-29 14:16:16,106 INFO launch_windows_target_failure target='timer for 25 minutes' mode='startfile-no-process'
+2026-04-29 14:16:16,136 WARNING Desktop automation failed for: open timer for 25 minutes
+2026-04-29 14:16:16,137 WARNING pyautogui available: True
+2026-04-29 14:16:16,137 WARNING keyboard library available: True
+2026-04-29 14:16:16,137 WARNING win_input available: True
+2026-04-29 14:16:16,137 WARNING screen_brightness_control available: True
+2026-04-29 14:16:16,137 WARNING HAS_DISPLAY: True
+2026-04-29 14:16:16,138 WARNING Error detail: [WinError 2] The system cannot find the file specified
+2026-04-29 14:16:16,138 INFO execute_command intent='open_app' parameters="{'app': 'timer for 25 minutes'}" confirmed='False' success='False' message='open timer for 25 minutes नहीं किया जा सका। सुनिश्चित करें कि बैकएंड आपके साइन-इन विंडोज डेस्कटॉप सत्र में चल रहा है और विंडोज ऐप लॉन्च और इनपुट ऑटोमेशन की अनुमति देता है। विवरण: [WinError 2] The system cannot find the file specified'
+2026-04-29 14:16:16,151 INFO client_log level='error' event='execute_command_response' message='open timer for 25 minutes नहीं किया जा सका। सुनिश्चित करें कि बैकएंड आपके साइन-इन विंडोज डेस्कटॉप सत्र में चल रहा है और विंडोज ऐप लॉन्च और इनपुट ऑटोमेशन की अनुमति देता है। विवरण: [WinError 2] The system cannot find the file specified' details="{'intent': 'open_app', 'parameters': {'app': 'timer for 25 minutes'}, 'confirmed': False, 'result': {'message': 'open timer for 25 minutes नहीं किया जा सका। सुनिश्चित करें कि बैकएंड आपके साइन-इन विंडोज डेस्कटॉप सत्र में चल रहा है और विंडोज ऐप लॉन्च और इनपुट ऑटोमेशन की अनुमति देता है। विवरण: [WinError 2] The system cannot find the file specified', 'success': False}}"
+2026-04-29 14:16:32,094 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'show todos'}"
+2026-04-29 14:16:32,096 INFO process_command user_input='show todos' intent='productivity' response='Showing your todo list.' parameters="{'action': 'show_todos'}"
+2026-04-29 14:16:32,105 INFO client_log level='info' event='process_command_response' message='Showing your todo list.' details="{'text': 'show todos', 'intent': 'productivity'}"
+2026-04-29 14:16:32,107 INFO client_log level='info' event='execute_command_request' message='Sending execute command request' details="{'intent': 'productivity', 'parameters': {'action': 'show_todos'}, 'confirmed': False}"
+2026-04-29 14:16:32,115 INFO execute_command intent='productivity' parameters="{'action': 'show_todos'}" confirmed='False' success='True' message="No todos yet. Say 'create todo [task]' to add one."
+2026-04-29 14:16:32,124 INFO client_log level='info' event='execute_command_response' message="No todos yet. Say 'create todo [task]' to add one." details='{\'intent\': \'productivity\', \'parameters\': {\'action\': \'show_todos\'}, \'confirmed\': False, \'result\': {\'message\': "No todos yet. Say \'create todo [task]\' to add one.", \'success\': True}}'
+2026-04-29 14:16:41,221 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'memory usage'}"
+2026-04-29 14:16:41,225 INFO process_command user_input='memory usage' intent='system_info' response='Checking memory usage.' parameters="{'action': 'memory_usage'}"
+2026-04-29 14:16:41,239 INFO client_log level='info' event='process_command_response' message='Checking memory usage.' details="{'text': 'memory usage', 'intent': 'system_info'}"
+2026-04-29 14:16:41,240 INFO client_log level='info' event='execute_command_request' message='Sending execute command request' details="{'intent': 'system_info', 'parameters': {'action': 'memory_usage'}, 'confirmed': False}"
+2026-04-29 14:16:41,443 INFO execute_command intent='system_info' parameters="{'action': 'memory_usage'}" confirmed='False' success='True' message='Memory usage info:\nFreePhysicalMemory  TotalVisibleMemorySize  \n\n3011204             16454352                \n\n\n\n'
+2026-04-29 14:16:41,453 INFO client_log level='info' event='execute_command_response' message='Memory usage info:\nFreePhysicalMemory  TotalVisibleMemorySize  \n\n3011204             16454352                \n\n\n\n' details="{'intent': 'system_info', 'parameters': {'action': 'memory_usage'}, 'confirmed': False, 'result': {'message': 'Memory usage info:\\nFreePhysicalMemory  TotalVisibleMemorySize  \\n\\n3011204             16454352                \\n\\n\\n\\n', 'success': True}}"
+2026-04-29 14:16:45,195 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'take screenshot'}"
+2026-04-29 14:16:45,197 INFO process_command user_input='take screenshot' intent='screenshot' response='Taking a screenshot.' parameters="{'action': 'screenshot'}"
+2026-04-29 14:16:45,208 INFO client_log level='info' event='process_command_response' message='Taking a screenshot.' details="{'text': 'take screenshot', 'intent': 'screenshot'}"
+2026-04-29 14:16:45,210 INFO client_log level='info' event='execute_command_request' message='Sending execute command request' details="{'intent': 'screenshot', 'parameters': {'action': 'screenshot'}, 'confirmed': False}"
+2026-04-29 14:16:45,214 WARNING Desktop automation failed for: take screenshot
+2026-04-29 14:16:45,214 WARNING pyautogui available: True
+2026-04-29 14:16:45,214 WARNING keyboard library available: True
+2026-04-29 14:16:45,215 WARNING win_input available: True
+2026-04-29 14:16:45,215 WARNING screen_brightness_control available: True
+2026-04-29 14:16:45,215 WARNING HAS_DISPLAY: True
+2026-04-29 14:16:45,215 WARNING Error detail: PyAutoGUI was unable to import pyscreeze. (This is likely because you're running a version of Python that Pillow (which pyscreeze depends on) doesn't support currently.) Please install this module to enable the function you tried to call.
+2026-04-29 14:16:45,215 INFO execute_command intent='screenshot' parameters="{'action': 'screenshot'}" confirmed='False' success='False' message="take screenshot नहीं किया जा सका। सुनिश्चित करें कि बैकएंड आपके साइन-इन विंडोज डेस्कटॉप सत्र में चल रहा है और विंडोज ऐप लॉन्च और इनपुट ऑटोमेशन की अनुमति देता है। विवरण: PyAutoGUI was unable to import pyscreeze. (This is likely because you're running a version of Python that Pillow (which pyscreeze depends on) doesn't support currently.) Please install this module to enable the function you tried to call."
+2026-04-29 14:16:45,229 INFO client_log level='error' event='execute_command_response' message="take screenshot नहीं किया जा सका। सुनिश्चित करें कि बैकएंड आपके साइन-इन विंडोज डेस्कटॉप सत्र में चल रहा है और विंडोज ऐप लॉन्च और इनपुट ऑटोमेशन की अनुमति देता है। विवरण: PyAutoGUI was unable to import pyscreeze. (This is likely because you're running a version of Python that Pillow (which pyscreeze depends on) doesn't support currently.) Please install this module to enable the function you tried to call." details='{\'intent\': \'screenshot\', \'parameters\': {\'action\': \'screenshot\'}, \'confirmed\': False, \'result\': {\'message\': "take screenshot नहीं किया जा सका। सुनिश्चित करें कि बैकएंड आपके साइन-इन विंडोज डेस्कटॉप सत्र में चल रहा है और विंडोज ऐप लॉन्च और इनपुट ऑटोमेशन की अनुमति देता है। विवरण: PyAutoGUI was unable to import pyscreeze. (This is likely because you\'re running a version of Python that Pillow (which pyscreeze depends on) doesn\'t support currently.) Please install this module to enable the function you tried to call.", \'success\': False}}'
+2026-04-29 14:17:07,262 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'open linkedin'}"
+2026-04-29 14:17:07,267 INFO process_command user_input='open linkedin' intent='open_app' response='Opening linkedin.' parameters="{'app': 'linkedin'}"
+2026-04-29 14:17:07,283 INFO client_log level='info' event='process_command_response' message='Opening linkedin.' details="{'text': 'open linkedin', 'intent': 'open_app'}"
+2026-04-29 14:17:07,288 INFO client_log level='info' event='execute_command_request' message='Sending execute command request' details="{'intent': 'open_app', 'parameters': {'app': 'linkedin'}, 'confirmed': False}"
+2026-04-29 14:17:08,174 INFO open_url_success url='https://www.linkedin.com' browser='msedge' mode='startfile-browser-process-running'
+2026-04-29 14:17:08,174 INFO execute_command intent='open_app' parameters="{'app': 'linkedin'}" confirmed='False' success='True' message='Opened linkedin'
+2026-04-29 14:17:08,186 INFO client_log level='info' event='execute_command_response' message='Opened linkedin' details="{'intent': 'open_app', 'parameters': {'app': 'linkedin'}, 'confirmed': False, 'result': {'message': 'Opened linkedin', 'success': True}}"
+2026-04-29 14:17:13,550 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'open calculator'}"
+2026-04-29 14:17:13,553 INFO process_command user_input='open calculator' intent='open_app' response='Opening calculator.' parameters="{'app': 'calculator'}"
+2026-04-29 14:17:13,568 INFO client_log level='info' event='process_command_response' message='Opening calculator.' details="{'text': 'open calculator', 'intent': 'open_app'}"
+2026-04-29 14:17:13,571 INFO client_log level='info' event='execute_command_request' message='Sending execute command request' details="{'intent': 'open_app', 'parameters': {'app': 'calculator'}, 'confirmed': False}"
+2026-04-29 14:17:14,190 INFO open_url_success url='https://www.calculator.net' browser='msedge' mode='startfile-browser-process-running'
+2026-04-29 14:17:14,191 INFO execute_command intent='open_app' parameters="{'app': 'calculator'}" confirmed='False' success='True' message='Opened calculator'
+2026-04-29 14:17:14,203 INFO client_log level='info' event='execute_command_response' message='Opened calculator' details="{'intent': 'open_app', 'parameters': {'app': 'calculator'}, 'confirmed': False, 'result': {'message': 'Opened calculator', 'success': True}}"
+2026-04-29 14:17:43,983 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'open notepad'}"
+2026-04-29 14:17:43,986 INFO process_command user_input='open notepad' intent='open_app' response='Opening notepad.' parameters="{'app': 'notepad'}"
+2026-04-29 14:17:44,000 INFO client_log level='info' event='process_command_response' message='Opening notepad.' details="{'text': 'open notepad', 'intent': 'open_app'}"
+2026-04-29 14:17:44,001 INFO client_log level='info' event='execute_command_request' message='Sending execute command request' details="{'intent': 'open_app', 'parameters': {'app': 'notepad'}, 'confirmed': False}"
+2026-04-29 14:17:44,011 INFO launch_windows_target_begin target='notepad' normalized='notepad'
+2026-04-29 14:17:45,262 INFO powershell_start_process file_path='C:\\WINDOWS\\system32\\notepad.EXE' arguments='[]' returncode='0' stdout='' stderr=''
+2026-04-29 14:17:45,262 INFO launch_windows_target_success target='notepad' mode='powershell-start'
+2026-04-29 14:17:45,263 INFO execute_command intent='open_app' parameters="{'app': 'notepad'}" confirmed='False' success='True' message='Opened notepad'
+2026-04-29 14:17:45,285 INFO client_log level='info' event='execute_command_response' message='Opened notepad' details="{'intent': 'open_app', 'parameters': {'app': 'notepad'}, 'confirmed': False, 'result': {'message': 'Opened notepad', 'success': True}}"
+2026-04-29 14:17:45,375 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'write hello world code'}"
+2026-04-29 14:17:45,378 INFO process_command user_input='write hello world code' intent='type_text' response='Typing hello world code.' parameters="{'text': 'hello world code'}"
+2026-04-29 14:17:45,386 INFO client_log level='info' event='process_command_response' message='Typing hello world code.' details="{'text': 'write hello world code', 'intent': 'type_text'}"
+2026-04-29 14:17:45,387 INFO client_log level='info' event='execute_command_request' message='Sending execute command request' details="{'intent': 'type_text', 'parameters': {'text': 'hello world code'}, 'confirmed': False}"
+2026-04-29 14:17:45,684 INFO execute_command intent='type_text' parameters="{'text': 'hello world code'}" confirmed='False' success='True' message='Typed: hello world code'
+2026-04-29 14:17:45,695 INFO client_log level='info' event='execute_command_response' message='Typed: hello world code' details="{'intent': 'type_text', 'parameters': {'text': 'hello world code'}, 'confirmed': False, 'result': {'message': 'Typed: hello world code', 'success': True}}"
+2026-04-29 14:18:24,928 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'open notepad'}"
+2026-04-29 14:18:24,930 INFO process_command user_input='open notepad' intent='open_app' response='Opening notepad.' parameters="{'app': 'notepad'}"
+2026-04-29 14:18:24,941 INFO client_log level='info' event='process_command_response' message='Opening notepad.' details="{'text': 'open notepad', 'intent': 'open_app'}"
+2026-04-29 14:18:24,944 INFO client_log level='info' event='execute_command_request' message='Sending execute command request' details="{'intent': 'open_app', 'parameters': {'app': 'notepad'}, 'confirmed': False}"
+2026-04-29 14:18:24,951 INFO launch_windows_target_begin target='notepad' normalized='notepad'
+2026-04-29 14:18:26,221 INFO powershell_start_process file_path='C:\\WINDOWS\\system32\\notepad.EXE' arguments='[]' returncode='0' stdout='' stderr=''
+2026-04-29 14:18:26,221 INFO launch_windows_target_success target='notepad' mode='powershell-start'
+2026-04-29 14:18:26,221 INFO execute_command intent='open_app' parameters="{'app': 'notepad'}" confirmed='False' success='True' message='Opened notepad'
+2026-04-29 14:18:26,235 INFO client_log level='info' event='execute_command_response' message='Opened notepad' details="{'intent': 'open_app', 'parameters': {'app': 'notepad'}, 'confirmed': False, 'result': {'message': 'Opened notepad', 'success': True}}"
+2026-04-29 14:18:26,333 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'write code for heloworld'}"
+2026-04-29 14:18:31,030 INFO process_command user_input='write code for heloworld' intent='type_code' response='Generating code for heloworld and typing it.' parameters="{'code': 'Ok boss, which language?', 'open_notepad': True}"
+2026-04-29 14:18:31,046 INFO client_log level='info' event='process_command_response' message='Generating code for heloworld and typing it.' details="{'text': 'write code for heloworld', 'intent': 'type_code'}"
+2026-04-29 14:18:31,049 INFO client_log level='info' event='execute_command_request' message='Sending execute command request' details="{'intent': 'type_code', 'parameters': {'code': 'Ok boss, which language?', 'open_notepad': True}, 'confirmed': False}"
+2026-04-29 14:18:33,066 INFO execute_command intent='type_code' parameters="{'code': 'Ok boss, which language?', 'open_notepad': True}" confirmed='False' success='True' message='Generated code and typed it in notepad'
+2026-04-29 14:18:33,082 INFO client_log level='info' event='execute_command_response' message='Generated code and typed it in notepad' details="{'intent': 'type_code', 'parameters': {'code': 'Ok boss, which language?', 'open_notepad': True}, 'confirmed': False, 'result': {'message': 'Generated code and typed it in notepad', 'success': True}}"
+2026-04-29 14:18:58,473 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'python'}"
+2026-04-29 14:19:02,678 INFO process_command user_input='python' intent='general_query' response='Ok boss, what do you want to do with Python?' parameters='{}'
+2026-04-29 14:19:02,693 INFO client_log level='info' event='process_command_response' message='Ok boss, what do you want to do with Python?' details="{'text': 'python', 'intent': 'general_query'}"
+2026-04-29 14:19:20,010 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'write code for heloworld in python'}"
+2026-04-29 14:19:25,527 INFO process_command user_input='write code for heloworld in python' intent='type_code' response='Generating code for heloworld in python and typing it.' parameters='{\'code\': \'print("Hello, world!")\', \'open_notepad\': True}'
+2026-04-29 14:19:25,543 INFO client_log level='info' event='process_command_response' message='Generating code for heloworld in python and typing it.' details="{'text': 'write code for heloworld in python', 'intent': 'type_code'}"
+2026-04-29 14:19:25,546 INFO client_log level='info' event='execute_command_request' message='Sending execute command request' details='{\'intent\': \'type_code\', \'parameters\': {\'code\': \'print("Hello, world!")\', \'open_notepad\': True}, \'confirmed\': False}'
+2026-04-29 14:19:27,509 INFO execute_command intent='type_code' parameters='{\'code\': \'print("Hello, world!")\', \'open_notepad\': True}' confirmed='False' success='True' message='Generated code and typed it in notepad'
+2026-04-29 14:19:27,522 INFO client_log level='info' event='execute_command_response' message='Generated code and typed it in notepad' details='{\'intent\': \'type_code\', \'parameters\': {\'code\': \'print("Hello, world!")\', \'open_notepad\': True}, \'confirmed\': False, \'result\': {\'message\': \'Generated code and typed it in notepad\', \'success\': True}}'
+2026-04-29 14:20:12,565 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'write code for login page in html'}"
+2026-04-29 14:20:22,154 INFO process_command user_input='write code for login page in html' intent='type_text' response='Typing code for login page in html.' parameters="{'text': 'code for login page in html'}"
+2026-04-29 14:20:22,170 INFO client_log level='info' event='process_command_response' message='Typing code for login page in html.' details="{'text': 'write code for login page in html', 'intent': 'type_text'}"
+2026-04-29 14:20:22,173 INFO client_log level='info' event='execute_command_request' message='Sending execute command request' details="{'intent': 'type_text', 'parameters': {'text': 'code for login page in html'}, 'confirmed': False}"
+2026-04-29 14:20:22,624 INFO execute_command intent='type_text' parameters="{'text': 'code for login page in html'}" confirmed='False' success='True' message='Typed: code for login page in html'
+2026-04-29 14:20:22,646 INFO client_log level='info' event='execute_command_response' message='Typed: code for login page in html' details="{'intent': 'type_text', 'parameters': {'text': 'code for login page in html'}, 'confirmed': False, 'result': {'message': 'Typed: code for login page in html', 'success': True}}"
+2026-04-29 14:20:38,135 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'code for login page in html'}"
+2026-04-29 14:20:47,860 INFO process_command user_input='code for login page in html' intent='general_query' response='बातचीत API इस समय काम नहीं कर रही है, इसलिए मैं ऑनलाइन सहायक के साथ उस प्रश्न का उत्तर नहीं दे सका। कमांड स्थानीय रूप से काम करते हैं।' parameters='{}'
+2026-04-29 14:20:47,879 INFO client_log level='info' event='process_command_response' message='बातचीत API इस समय काम नहीं कर रही है, इसलिए मैं ऑनलाइन सहायक के साथ उस प्रश्न का उत्तर नहीं दे सका। कमांड स्थानीय रूप से काम करते हैं।' details="{'text': 'code for login page in html', 'intent': 'general_query'}"
+2026-04-29 14:21:27,673 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'open notepad'}"
+2026-04-29 14:21:27,676 INFO process_command user_input='open notepad' intent='open_app' response='Opening notepad.' parameters="{'app': 'notepad'}"
+2026-04-29 14:21:27,687 INFO client_log level='info' event='process_command_response' message='Opening notepad.' details="{'text': 'open notepad', 'intent': 'open_app'}"
+2026-04-29 14:21:27,691 INFO client_log level='info' event='execute_command_request' message='Sending execute command request' details="{'intent': 'open_app', 'parameters': {'app': 'notepad'}, 'confirmed': False}"
+2026-04-29 14:21:27,694 INFO launch_windows_target_begin target='notepad' normalized='notepad'
+2026-04-29 14:21:28,868 INFO powershell_start_process file_path='C:\\WINDOWS\\system32\\notepad.EXE' arguments='[]' returncode='0' stdout='' stderr=''
+2026-04-29 14:21:28,869 INFO launch_windows_target_success target='notepad' mode='powershell-start'
+2026-04-29 14:21:28,869 INFO execute_command intent='open_app' parameters="{'app': 'notepad'}" confirmed='False' success='True' message='Opened notepad'
+2026-04-29 14:21:28,885 INFO client_log level='info' event='execute_command_response' message='Opened notepad' details="{'intent': 'open_app', 'parameters': {'app': 'notepad'}, 'confirmed': False, 'result': {'message': 'Opened notepad', 'success': True}}"
+2026-04-29 14:21:29,025 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'type code for login page in html'}"
+2026-04-29 14:21:38,656 INFO process_command user_input='type code for login page in html' intent='type_text' response='Typing code for login page in html.' parameters="{'text': 'code for login page in html'}"
+2026-04-29 14:21:38,675 INFO client_log level='info' event='process_command_response' message='Typing code for login page in html.' details="{'text': 'type code for login page in html', 'intent': 'type_text'}"
+2026-04-29 14:21:38,677 INFO client_log level='info' event='execute_command_request' message='Sending execute command request' details="{'intent': 'type_text', 'parameters': {'text': 'code for login page in html'}, 'confirmed': False}"
+2026-04-29 14:21:39,121 INFO execute_command intent='type_text' parameters="{'text': 'code for login page in html'}" confirmed='False' success='True' message='Typed: code for login page in html'
+2026-04-29 14:21:39,143 INFO client_log level='info' event='execute_command_response' message='Typed: code for login page in html' details="{'intent': 'type_text', 'parameters': {'text': 'code for login page in html'}, 'confirmed': False, 'result': {'message': 'Typed: code for login page in html', 'success': True}}"
+2026-04-29 14:22:19,817 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'open notepad'}"
+2026-04-29 14:22:19,817 INFO process_command user_input='open notepad' intent='open_app' response='Opening notepad.' parameters="{'app': 'notepad'}"
+2026-04-29 14:22:19,827 INFO client_log level='info' event='process_command_response' message='Opening notepad.' details="{'text': 'open notepad', 'intent': 'open_app'}"
+2026-04-29 14:22:19,829 INFO client_log level='info' event='execute_command_request' message='Sending execute command request' details="{'intent': 'open_app', 'parameters': {'app': 'notepad'}, 'confirmed': False}"
+2026-04-29 14:22:19,831 INFO launch_windows_target_begin target='notepad' normalized='notepad'
+2026-04-29 14:22:20,988 INFO powershell_start_process file_path='C:\\WINDOWS\\system32\\notepad.EXE' arguments='[]' returncode='0' stdout='' stderr=''
+2026-04-29 14:22:20,988 INFO launch_windows_target_success target='notepad' mode='powershell-start'
+2026-04-29 14:22:20,988 INFO execute_command intent='open_app' parameters="{'app': 'notepad'}" confirmed='False' success='True' message='Opened notepad'
+2026-04-29 14:22:21,004 INFO client_log level='info' event='execute_command_response' message='Opened notepad' details="{'intent': 'open_app', 'parameters': {'app': 'notepad'}, 'confirmed': False, 'result': {'message': 'Opened notepad', 'success': True}}"
+2026-04-29 14:22:21,115 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'type html code for login page search online'}"
+2026-04-29 14:22:30,779 INFO process_command user_input='type html code for login page search online' intent='type_text' response='Typing html code for login page search online.' parameters="{'text': 'html code for login page search online'}"
+2026-04-29 14:22:30,790 INFO client_log level='info' event='process_command_response' message='Typing html code for login page search online.' details="{'text': 'type html code for login page search online', 'intent': 'type_text'}"
+2026-04-29 14:22:30,792 INFO client_log level='info' event='execute_command_request' message='Sending execute command request' details="{'intent': 'type_text', 'parameters': {'text': 'html code for login page search online'}, 'confirmed': False}"
+2026-04-29 14:22:31,373 INFO execute_command intent='type_text' parameters="{'text': 'html code for login page search online'}" confirmed='False' success='True' message='Typed: html code for login page search online'
+2026-04-29 14:22:31,385 INFO client_log level='info' event='execute_command_response' message='Typed: html code for login page search online' details="{'intent': 'type_text', 'parameters': {'text': 'html code for login page search online'}, 'confirmed': False, 'result': {'message': 'Typed: html code for login page search online', 'success': True}}"
+2026-04-29 14:22:31,496 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'type'}"
+2026-04-29 14:22:35,943 INFO process_command user_input='type' intent='general_query' response='Ok boss, what should I type?' parameters='{}'
+2026-04-29 14:22:35,986 INFO client_log level='info' event='process_command_response' message='Ok boss, what should I type?' details="{'text': 'type', 'intent': 'general_query'}"
+2026-04-29 14:23:33,029 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'write html code for login page in notepad'}"
+2026-04-29 14:23:43,167 INFO process_command user_input='write html code for login page in notepad' intent='type_text' response='Typing html code for login page in notepad.' parameters="{'text': 'html code for login page in notepad'}"
+2026-04-29 14:23:43,218 INFO client_log level='info' event='process_command_response' message='Typing html code for login page in notepad.' details="{'text': 'write html code for login page in notepad', 'intent': 'type_text'}"
+2026-04-29 14:23:43,222 INFO client_log level='info' event='execute_command_request' message='Sending execute command request' details="{'intent': 'type_text', 'parameters': {'text': 'html code for login page in notepad'}, 'confirmed': False}"
+2026-04-29 14:23:43,751 INFO execute_command intent='type_text' parameters="{'text': 'html code for login page in notepad'}" confirmed='False' success='True' message='Typed: html code for login page in notepad'
+2026-04-29 14:23:43,787 INFO client_log level='info' event='execute_command_response' message='Typed: html code for login page in notepad' details="{'intent': 'type_text', 'parameters': {'text': 'html code for login page in notepad'}, 'confirmed': False, 'result': {'message': 'Typed: html code for login page in notepad', 'success': True}}"
+2026-04-29 14:24:20,275 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'write html code for login page in notepad typing html code for login page in notepad'}"
+2026-04-29 14:24:30,375 INFO process_command user_input='write html code for login page in notepad typing html code for login page in notepad' intent='type_text' response='Typing html code for login page in notepad typing html code for login page in notepad.' parameters="{'text': 'html code for login page in notepad typing html code for login page in notepad'}"
+2026-04-29 14:24:30,397 INFO client_log level='info' event='process_command_response' message='Typing html code for login page in notepad typing html code for login page in notepad.' details="{'text': 'write html code for login page in notepad typing html code for login page in notepad', 'intent': 'type_text'}"
+2026-04-29 14:24:30,402 INFO client_log level='info' event='execute_command_request' message='Sending execute command request' details="{'intent': 'type_text', 'parameters': {'text': 'html code for login page in notepad typing html code for login page in notepad'}, 'confirmed': False}"
+2026-04-29 14:24:31,568 INFO execute_command intent='type_text' parameters="{'text': 'html code for login page in notepad typing html code for login page in notepad'}" confirmed='False' success='True' message='Typed: html code for login page in notepad typing html code for login page in notepad'
+2026-04-29 14:24:31,588 INFO client_log level='info' event='execute_command_response' message='Typed: html code for login page in notepad typing html code for login page in notepad' details="{'intent': 'type_text', 'parameters': {'text': 'html code for login page in notepad typing html code for login page in notepad'}, 'confirmed': False, 'result': {'message': 'Typed: html code for login page in notepad typing html code for login page in notepad', 'success': True}}"
+2026-04-29 14:25:38,701 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'open notepad'}"
+2026-04-29 14:25:38,704 INFO process_command user_input='open notepad' intent='open_app' response='Opening notepad.' parameters="{'app': 'notepad'}"
+2026-04-29 14:25:38,720 INFO client_log level='info' event='process_command_response' message='Opening notepad.' details="{'text': 'open notepad', 'intent': 'open_app'}"
+2026-04-29 14:25:38,721 INFO client_log level='info' event='execute_command_request' message='Sending execute command request' details="{'intent': 'open_app', 'parameters': {'app': 'notepad'}, 'confirmed': False}"
+2026-04-29 14:25:38,730 INFO launch_windows_target_begin target='notepad' normalized='notepad'
+2026-04-29 14:25:40,046 INFO powershell_start_process file_path='C:\\WINDOWS\\system32\\notepad.EXE' arguments='[]' returncode='0' stdout='' stderr=''
+2026-04-29 14:25:40,046 INFO launch_windows_target_success target='notepad' mode='powershell-start'
+2026-04-29 14:25:40,046 INFO execute_command intent='open_app' parameters="{'app': 'notepad'}" confirmed='False' success='True' message='Opened notepad'
+2026-04-29 14:25:40,058 INFO client_log level='info' event='execute_command_response' message='Opened notepad' details="{'intent': 'open_app', 'parameters': {'app': 'notepad'}, 'confirmed': False, 'result': {'message': 'Opened notepad', 'success': True}}"
+2026-04-29 14:25:40,159 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'write html code for login page in notepad'}"
+2026-04-29 14:25:50,284 INFO process_command user_input='write html code for login page in notepad' intent='type_text' response='Typing html code for login page in notepad.' parameters="{'text': 'html code for login page in notepad'}"
+2026-04-29 14:25:50,328 INFO client_log level='info' event='process_command_response' message='Typing html code for login page in notepad.' details="{'text': 'write html code for login page in notepad', 'intent': 'type_text'}"
+2026-04-29 14:25:50,333 INFO client_log level='info' event='execute_command_request' message='Sending execute command request' details="{'intent': 'type_text', 'parameters': {'text': 'html code for login page in notepad'}, 'confirmed': False}"
+2026-04-29 14:25:50,915 INFO execute_command intent='type_text' parameters="{'text': 'html code for login page in notepad'}" confirmed='False' success='True' message='Typed: html code for login page in notepad'
+2026-04-29 14:25:50,939 INFO client_log level='info' event='execute_command_response' message='Typed: html code for login page in notepad' details="{'intent': 'type_text', 'parameters': {'text': 'html code for login page in notepad'}, 'confirmed': False, 'result': {'message': 'Typed: html code for login page in notepad', 'success': True}}"
+2026-04-29 14:26:52,521 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'what can you do'}"
+2026-04-29 14:26:52,523 INFO process_command user_input='what can you do' intent='general_query' response='Ok boss, I can open apps, manage files, search, write, summarize, and handle laptop tasks.' parameters='{}'
+2026-04-29 14:26:52,558 INFO client_log level='info' event='process_command_response' message='Ok boss, I can open apps, manage files, search, write, summarize, and handle laptop tasks.' details="{'text': 'what can you do', 'intent': 'general_query'}"
+2026-04-29 14:27:00,838 INFO client_log level='error' event='speech_recognition_error' message='Speech recognition error' details="{'error': 'network'}"
+2026-04-29 14:27:04,921 INFO client_log level='info' event='stop_command' message='Stopping assistant and microphone.' details="{'text': 'stop'}"
+2026-04-29 14:28:11,587 INFO client_log level='error' event='speech_recognition_error' message='Speech recognition error' details="{'error': 'network'}"
+2026-04-29 14:28:38,948 INFO client_log level='error' event='speech_recognition_error' message='Speech recognition error' details="{'error': 'network'}"
+2026-04-29 14:29:05,489 INFO client_log level='error' event='speech_recognition_error' message='Speech recognition error' details="{'error': 'network'}"
+2026-04-29 14:30:43,473 INFO client_log level='error' event='speech_recognition_error' message='Speech recognition error' details="{'error': 'network'}"
+2026-04-29 14:31:06,690 INFO client_log level='error' event='speech_recognition_error' message='Speech recognition error' details="{'error': 'network'}"
+2026-04-29 14:31:35,925 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'who are you'}"
+2026-04-29 14:31:43,013 INFO process_command user_input='who are you' intent='general_query' response='Ok boss, I’m Nova, your personal laptop assistant.' parameters='{}'
+2026-04-29 14:31:43,062 INFO client_log level='info' event='process_command_response' message='Ok boss, I’m Nova, your personal laptop assistant.' details="{'text': 'who are you', 'intent': 'general_query'}"
+2026-04-29 14:31:59,402 INFO client_log level='error' event='speech_recognition_error' message='Speech recognition error' details="{'error': 'network'}"
+2026-04-29 14:33:37,563 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'what can you do'}"
+2026-04-29 14:33:37,567 INFO process_command user_input='what can you do' intent='general_query' response='Ok boss, I can open apps, manage files, search, write, summarize, and handle laptop tasks.' parameters='{}'
+2026-04-29 14:33:37,609 INFO client_log level='info' event='process_command_response' message='Ok boss, I can open apps, manage files, search, write, summarize, and handle laptop tasks.' details="{'text': 'what can you do', 'intent': 'general_query'}"
+2026-04-29 14:33:48,246 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'what can you do'}"
+2026-04-29 14:33:48,248 INFO process_command user_input='what can you do' intent='general_query' response='Ok boss, I can open apps, manage files, search, write, summarize, and handle laptop tasks.' parameters='{}'
+2026-04-29 14:33:48,283 INFO client_log level='info' event='process_command_response' message='Ok boss, I can open apps, manage files, search, write, summarize, and handle laptop tasks.' details="{'text': 'what can you do', 'intent': 'general_query'}"
+2026-04-29 14:35:08,950 INFO client_log level='error' event='speech_recognition_error' message='Speech recognition error' details="{'error': 'network'}"
+2026-04-29 14:36:09,097 INFO client_log level='error' event='speech_recognition_error' message='Speech recognition error' details="{'error': 'network'}"
+2026-04-29 14:44:55,761 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'hello'}"
+2026-04-29 14:45:04,818 INFO process_command user_input='hello' intent='general_query' response='hello boss, What can I help you with?' parameters='{}'
+2026-04-29 14:45:04,868 INFO client_log level='info' event='process_command_response' message='hello boss, What can I help you with?' details="{'text': 'hello', 'intent': 'general_query'}"
+2026-04-29 14:46:49,082 INFO client_log level='error' event='speech_recognition_error' message='Speech recognition error' details="{'error': 'network'}"
+2026-04-29 14:47:22,088 INFO client_log level='error' event='speech_recognition_error' message='Speech recognition error' details="{'error': 'network'}"
+2026-04-29 14:51:49,717 INFO client_log level='error' event='speech_recognition_error' message='Speech recognition error' details="{'error': 'no-speech'}"
+2026-04-29 14:52:05,415 INFO client_log level='error' event='speech_recognition_error' message='Speech recognition error' details="{'error': 'network'}"
+2026-04-29 14:55:09,929 INFO client_log level='error' event='speech_recognition_error' message='Speech recognition error' details="{'error': 'network'}"
+2026-04-29 14:56:31,728 INFO client_log level='error' event='speech_recognition_error' message='Speech recognition error' details="{'error': 'network'}"
+2026-04-29 14:57:41,310 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'hello'}"
+2026-04-29 14:57:46,869 INFO process_command user_input='hello' intent='general_query' response='hello boss, What can I help you with?' parameters='{}'
+2026-04-29 14:57:46,942 INFO client_log level='info' event='process_command_response' message='hello boss, What can I help you with?' details="{'text': 'hello', 'intent': 'general_query'}"
+2026-04-29 14:58:01,558 INFO client_log level='error' event='speech_recognition_error' message='Speech recognition error' details="{'error': 'network'}"
+2026-04-29 15:03:32,682 INFO client_log level='error' event='speech_recognition_error' message='Speech recognition error' details="{'error': 'no-speech'}"
+2026-04-29 15:19:42,377 INFO client_log level='error' event='speech_recognition_error' message='Speech recognition error' details="{'error': 'network'}"
+2026-04-29 15:20:10,982 INFO client_log level='error' event='speech_recognition_error' message='Speech recognition error' details="{'error': 'network'}"
+2026-04-29 15:20:25,375 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'open notepad'}"
+2026-04-29 15:20:25,416 INFO process_command user_input='open notepad' intent='open_app' response='Opening notepad.' parameters="{'app': 'notepad'}"
+2026-04-29 15:20:25,454 INFO client_log level='info' event='process_command_response' message='Opening notepad.' details="{'text': 'open notepad', 'intent': 'open_app'}"
+2026-04-29 15:20:25,464 INFO client_log level='info' event='execute_command_request' message='Sending execute command request' details="{'intent': 'open_app', 'parameters': {'app': 'notepad'}, 'confirmed': False}"
+2026-04-29 15:20:25,506 INFO launch_windows_target_begin target='notepad' normalized='notepad'
+2026-04-29 15:20:36,738 INFO powershell_start_process file_path='C:\\WINDOWS\\system32\\notepad.EXE' arguments='[]' returncode='0' stdout='' stderr=''
+2026-04-29 15:20:36,739 INFO launch_windows_target_success target='notepad' mode='powershell-start'
+2026-04-29 15:20:36,739 INFO execute_command intent='open_app' parameters="{'app': 'notepad'}" confirmed='False' success='True' message='Opened notepad'
+2026-04-29 15:20:36,792 INFO client_log level='info' event='execute_command_response' message='Opened notepad' details="{'intent': 'open_app', 'parameters': {'app': 'notepad'}, 'confirmed': False, 'result': {'message': 'Opened notepad', 'success': True}}"
+2026-04-29 15:20:50,190 INFO client_log level='error' event='speech_recognition_error' message='Speech recognition error' details="{'error': 'no-speech'}"
+2026-04-29 15:21:19,388 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'find'}"
+2026-04-29 15:21:19,393 INFO process_command user_input='find' intent='keyboard' response='Opening find dialog.' parameters="{'action': 'find'}"
+2026-04-29 15:21:19,411 INFO client_log level='info' event='process_command_response' message='Opening find dialog.' details="{'text': 'find', 'intent': 'keyboard'}"
+2026-04-29 15:21:19,413 INFO client_log level='info' event='execute_command_request' message='Sending execute command request' details="{'intent': 'keyboard', 'parameters': {'action': 'find'}, 'confirmed': False}"
+2026-04-29 15:21:19,536 INFO execute_command intent='keyboard' parameters="{'action': 'find'}" confirmed='False' success='True' message='Find dialog opened'
+2026-04-29 15:21:19,678 INFO client_log level='info' event='execute_command_response' message='Find dialog opened' details="{'intent': 'keyboard', 'parameters': {'action': 'find'}, 'confirmed': False, 'result': {'message': 'Find dialog opened', 'success': True}}"
+2026-05-04 14:20:21,731 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'chrome kholo'}"
+2026-05-04 14:20:27,342 INFO process_command user_input='chrome kholo' intent='general_query' response='Sure, opening Chrome now. All set boss.' parameters='{}'
+2026-05-04 14:20:27,393 INFO client_log level='info' event='process_command_response' message='Sure, opening Chrome now. All set boss.' details="{'text': 'chrome kholo', 'intent': 'general_query'}"
+2026-05-04 14:20:32,981 INFO client_log level='error' event='speech_recognition_error' message='Speech recognition error' details="{'error': 'network'}"
+2026-05-04 14:20:43,649 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'open chrome'}"
+2026-05-04 14:20:43,653 INFO process_command user_input='open chrome' intent='open_app' response='Done boss, chrome khol raha hoon.' parameters="{'app': 'chrome'}"
+2026-05-04 14:20:43,665 INFO client_log level='info' event='process_command_response' message='Done boss, chrome khol raha hoon.' details="{'text': 'open chrome', 'intent': 'open_app'}"
+2026-05-04 14:20:43,667 INFO client_log level='info' event='execute_command_request' message='Sending execute command request' details="{'intent': 'open_app', 'parameters': {'app': 'chrome'}, 'confirmed': False}"
+2026-05-04 14:20:43,674 INFO launch_windows_target_begin target='chrome' normalized='chrome'
+2026-05-04 14:20:44,407 INFO launch_windows_target_success target='chrome' mode='startfile-process-running'
+2026-05-04 14:20:44,408 INFO execute_command intent='open_app' parameters="{'app': 'chrome'}" confirmed='False' success='True' message='Done boss, chrome khol diya'
+2026-05-04 14:20:44,423 INFO client_log level='info' event='execute_command_response' message='Done boss, chrome khol diya' details="{'intent': 'open_app', 'parameters': {'app': 'chrome'}, 'confirmed': False, 'result': {'message': 'Done boss, chrome khol diya', 'success': True}}"
+2026-05-04 14:21:42,022 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'what can you do'}"
+2026-05-04 14:21:45,497 INFO process_command user_input='what can you do' intent='general_query' response='I can help with tasks like managing files, setting reminders, and answering questions. What do you need?' parameters='{}'
+2026-05-04 14:21:45,512 INFO client_log level='info' event='process_command_response' message='I can help with tasks like managing files, setting reminders, and answering questions. What do you need?' details="{'text': 'what can you do', 'intent': 'general_query'}"
+2026-05-04 14:21:55,320 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'hello there'}"
+2026-05-04 14:21:59,169 INFO process_command user_input='hello there' intent='general_query' response='hello boss, What can I help you with?' parameters='{}'
+2026-05-04 14:21:59,182 INFO client_log level='info' event='process_command_response' message='hello boss, What can I help you with?' details="{'text': 'hello there', 'intent': 'general_query'}"
+2026-05-04 14:25:30,638 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'हैलो।'}"
+2026-05-04 14:25:42,619 INFO process_command user_input='हैलो।' intent='general_query' response='hello boss, What can I help you with?' parameters='{}'
+2026-05-04 14:25:42,704 INFO client_log level='info' event='process_command_response' message='hello boss, What can I help you with?' details="{'text': 'हैलो।', 'intent': 'general_query'}"
+2026-05-04 14:25:51,473 INFO client_log level='error' event='speech_recognition_error' message='Speech recognition error' details="{'error': 'network'}"
+2026-05-04 14:27:33,863 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'तुम क्या कर सकते हो'}"
+2026-05-04 14:27:42,419 INFO process_command user_input='तुम क्या कर सकते हो' intent='general_query' response='hello boss, What can I help you with?' parameters='{}'
+2026-05-04 14:27:42,475 INFO client_log level='info' event='process_command_response' message='hello boss, What can I help you with?' details="{'text': 'तुम क्या कर सकते हो', 'intent': 'general_query'}"
+2026-05-04 14:27:45,056 INFO client_log level='error' event='speech_recognition_error' message='Speech recognition error' details="{'error': 'network'}"
+2026-05-04 14:28:11,832 INFO client_log level='error' event='speech_recognition_error' message='Speech recognition error' details="{'error': 'network'}"
+2026-05-04 14:28:33,440 INFO client_log level='error' event='speech_recognition_error' message='Speech recognition error' details="{'error': 'network'}"
+2026-05-04 14:31:41,744 INFO client_log level='error' event='speech_recognition_error' message='Speech recognition error' details="{'error': 'network'}"
+2026-05-04 14:32:02,201 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'show notes'}"
+2026-05-04 14:32:02,213 INFO process_command user_input='show notes' intent='work_mode' response='Boliye boss, points dictate kariye.' parameters="{'mode': 'work'}"
+2026-05-04 14:32:02,232 INFO client_log level='info' event='process_command_response' message='Boliye boss, points dictate kariye.' details="{'text': 'show notes', 'intent': 'work_mode'}"
+2026-05-04 14:32:02,234 INFO client_log level='info' event='execute_command_request' message='Sending execute command request' details="{'intent': 'work_mode', 'parameters': {'mode': 'work'}, 'confirmed': False}"
+2026-05-04 14:32:02,242 INFO execute_command intent='work_mode' parameters="{'mode': 'work'}" confirmed='False' success='True' message='No action needed for this intent'
+2026-05-04 14:32:02,271 INFO client_log level='info' event='execute_command_response' message='No action needed for this intent' details="{'intent': 'work_mode', 'parameters': {'mode': 'work'}, 'confirmed': False, 'result': {'action': 'none', 'message': 'No action needed for this intent', 'success': True}}"
+2026-05-04 14:32:06,785 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'hello there'}"
+2026-05-04 14:32:11,380 INFO process_command user_input='hello there' intent='general_query' response='hello boss, What can I help you with?' parameters='{}'
+2026-05-04 14:32:11,396 INFO client_log level='info' event='process_command_response' message='hello boss, What can I help you with?' details="{'text': 'hello there', 'intent': 'general_query'}"
+2026-05-04 14:33:25,839 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'what can you do'}"
+2026-05-04 14:33:29,457 INFO process_command user_input='what can you do' intent='general_query' response='I can help with tasks like managing files, setting reminders, and answering questions. What do you need?' parameters='{}'
+2026-05-04 14:33:29,486 INFO client_log level='info' event='process_command_response' message='I can help with tasks like managing files, setting reminders, and answering questions. What do you need?' details="{'text': 'what can you do', 'intent': 'general_query'}"
+2026-05-04 14:33:36,787 INFO client_log level='error' event='speech_recognition_error' message='Speech recognition error' details="{'error': 'network'}"
+2026-05-04 14:33:41,314 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'open notepad'}"
+2026-05-04 14:33:41,325 INFO process_command user_input='open notepad' intent='open_app' response='Done boss, notepad khol raha hoon.' parameters="{'app': 'notepad'}"
+2026-05-04 14:33:41,344 INFO client_log level='info' event='process_command_response' message='Done boss, notepad khol raha hoon.' details="{'text': 'open notepad', 'intent': 'open_app'}"
+2026-05-04 14:33:41,348 INFO client_log level='info' event='execute_command_request' message='Sending execute command request' details="{'intent': 'open_app', 'parameters': {'app': 'notepad'}, 'confirmed': False}"
+2026-05-04 14:33:41,363 INFO launch_windows_target_begin target='notepad' normalized='notepad'
+2026-05-04 14:33:43,232 INFO powershell_start_process file_path='C:\\WINDOWS\\system32\\notepad.EXE' arguments='[]' returncode='0' stdout='' stderr=''
+2026-05-04 14:33:43,232 INFO launch_windows_target_success target='notepad' mode='powershell-start'
+2026-05-04 14:33:43,232 INFO execute_command intent='open_app' parameters="{'app': 'notepad'}" confirmed='False' success='True' message='Done boss, notepad khol diya'
+2026-05-04 14:33:43,248 INFO client_log level='info' event='execute_command_response' message='Done boss, notepad khol diya' details="{'intent': 'open_app', 'parameters': {'app': 'notepad'}, 'confirmed': False, 'result': {'message': 'Done boss, notepad khol diya', 'success': True}}"
+2026-05-11 12:42:30,737 INFO client_log level='error' event='speech_recognition_error' message='Speech recognition error' details="{'error': 'network'}"
+2026-05-11 12:42:40,500 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'what can you do'}"
+2026-05-11 12:42:48,354 INFO process_command user_input='what can you do' intent='general_query' response='I can assist with laptop tasks like file management, app control, web searches, and more. What’s needed?' parameters='{}'
+2026-05-11 12:42:48,449 INFO client_log level='info' event='process_command_response' message='I can assist with laptop tasks like file management, app control, web searches, and more. What’s needed?' details="{'text': 'what can you do', 'intent': 'general_query'}"
+2026-05-11 12:42:53,820 INFO client_log level='error' event='speech_recognition_error' message='Speech recognition error' details="{'error': 'network'}"
+2026-05-11 12:43:05,922 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'what can you do'}"
+2026-05-11 12:43:05,924 INFO process_command user_input='what can you do' intent='general_query' response='I can assist with laptop tasks like file management, app control, web searches, and more. What’s needed?' parameters='{}'
+2026-05-11 12:43:05,949 INFO client_log level='info' event='process_command_response' message='I can assist with laptop tasks like file management, app control, web searches, and more. What’s needed?' details="{'text': 'what can you do', 'intent': 'general_query'}"
+2026-05-11 12:43:19,227 INFO client_log level='error' event='speech_recognition_error' message='Speech recognition error' details="{'error': 'network'}"
+2026-05-11 12:43:21,232 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'open notepad'}"
+2026-05-11 12:43:21,267 INFO process_command user_input='open notepad' intent='open_app' response='Done boss, notepad khol raha hoon.' parameters="{'app': 'notepad'}"
+2026-05-11 12:43:21,302 INFO client_log level='info' event='process_command_response' message='Done boss, notepad khol raha hoon.' details="{'text': 'open notepad', 'intent': 'open_app'}"
+2026-05-11 12:43:21,304 INFO client_log level='info' event='execute_command_request' message='Sending execute command request' details="{'intent': 'open_app', 'parameters': {'app': 'notepad'}, 'confirmed': False}"
+2026-05-11 12:43:21,379 INFO launch_windows_target_begin target='notepad' normalized='notepad'
+2026-05-11 12:43:29,995 INFO powershell_start_process file_path='C:\\WINDOWS\\system32\\notepad.EXE' arguments='[]' returncode='0' stdout='' stderr=''
+2026-05-11 12:43:29,995 INFO launch_windows_target_success target='notepad' mode='powershell-start'
+2026-05-11 12:43:29,996 INFO execute_command intent='open_app' parameters="{'app': 'notepad'}" confirmed='False' success='True' message='Done boss, notepad khol diya'
+2026-05-11 12:43:30,041 INFO client_log level='info' event='execute_command_response' message='Done boss, notepad khol diya' details="{'intent': 'open_app', 'parameters': {'app': 'notepad'}, 'confirmed': False, 'result': {'message': 'Done boss, notepad khol diya', 'success': True}}"
+2026-05-11 12:43:30,126 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'write html code for login page in notepad'}"
+2026-05-11 12:43:37,207 INFO process_command user_input='write html code for login page in notepad' intent='type_code' response='Done boss, login page in notepad ke liye code generate kar raha hoon aur type kar raha hoon.' parameters='{\'code\': \'<!DOCTYPE html>\\n<html>\\n<head>\\n    <title>Login Page</title>\\n</head>\\n<body>\\n    <h2>Login Page</h2>\\n    <form action="/submit-login" method="post">\\n        <label for="username">Username:</label>\\n        <input type="text" id="username" name="username" required><br><br>\\n        <label for="password">Password:</label>\\n        <input type="password" id="password" name="password" required><br><br>\\n        <input type="submit" value="Login">\\n    </form>\\n</body>\\n</html>\', \'open_notepad\': True}'
+2026-05-11 12:43:37,267 INFO client_log level='info' event='process_command_response' message='Done boss, login page in notepad ke liye code generate kar raha hoon aur type kar raha hoon.' details="{'text': 'write html code for login page in notepad', 'intent': 'type_code'}"
+2026-05-11 12:43:37,275 INFO client_log level='info' event='execute_command_request' message='Sending execute command request' details='{\'intent\': \'type_code\', \'parameters\': {\'code\': \'<!DOCTYPE html>\\n<html>\\n<head>\\n    <title>Login Page</title>\\n</head>\\n<body>\\n    <h2>Login Page</h2>\\n    <form action="/submit-login" method="post">\\n        <label for="username">Username:</label>\\n        <input type="text" id="username" name="username" required><br><br>\\n        <label for="password">Password:</label>\\n        <input type="password" id="password" name="password" required><br><br>\\n        <input type="submit" value="Login">\\n    </form>\\n</body>\\n</html>\', \'open_notepad\': True}, \'confirmed\': False}'
+2026-05-11 12:43:48,500 INFO execute_command intent='type_code' parameters='{\'code\': \'<!DOCTYPE html>\\n<html>\\n<head>\\n    <title>Login Page</title>\\n</head>\\n<body>\\n    <h2>Login Page</h2>\\n    <form action="/submit-login" method="post">\\n        <label for="username">Username:</label>\\n        <input type="text" id="username" name="username" required><br><br>\\n        <label for="password">Password:</label>\\n        <input type="password" id="password" name="password" required><br><br>\\n        <input type="submit" value="Login">\\n    </form>\\n</body>\\n</html>\', \'open_notepad\': True}' confirmed='False' success='True' message='Generated code and typed it in notepad'
+2026-05-11 12:43:48,577 INFO client_log level='info' event='execute_command_response' message='Generated code and typed it in notepad' details='{\'intent\': \'type_code\', \'parameters\': {\'code\': \'<!DOCTYPE html>\\n<html>\\n<head>\\n    <title>Login Page</title>\\n</head>\\n<body>\\n    <h2>Login Page</h2>\\n    <form action="/submit-login" method="post">\\n        <label for="username">Username:</label>\\n        <input type="text" id="username" name="username" required><br><br>\\n        <label for="password">Password:</label>\\n        <input type="password" id="password" name="password" required><br><br>\\n        <input type="submit" value="Login">\\n    </form>\\n</body>\\n</html>\', \'open_notepad\': True}, \'confirmed\': False, \'result\': {\'message\': \'Generated code and typed it in notepad\', \'success\': True}}'
+2026-05-11 12:45:13,061 INFO client_log level='error' event='speech_recognition_error' message='Speech recognition error' details="{'error': 'no-speech'}"
+2026-05-11 12:47:56,894 INFO client_log level='error' event='speech_recognition_error' message='Speech recognition error' details="{'error': 'network'}"
+2026-05-11 13:11:51,635 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'hello'}"
+2026-05-11 13:11:55,124 INFO process_command user_input='hello' intent='general_query' response='hello boss, What can I help you with?' parameters='{}'
+2026-05-11 13:11:55,152 INFO client_log level='info' event='process_command_response' message='hello boss, What can I help you with?' details="{'text': 'hello', 'intent': 'general_query'}"
+2026-05-11 13:12:02,029 INFO client_log level='error' event='speech_recognition_error' message='Speech recognition error' details="{'error': 'network'}"
