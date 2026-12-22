@@ -780,7 +780,12 @@ const detectLanguageSwitch = useCallback((command) => {
             response = localResp;
           }
         } catch {
-          // Local backend not running; keep cloud response
+          // Local backend not running; replace raw Linux powershell.exe error with clear guidance
+          const rawMsg = String(response.data.message || '');
+          if (rawMsg.includes('powershell.exe') || rawMsg.includes('No such file or directory')) {
+            response.data.message =
+              'To control your Windows laptop (volume, brightness, apps), start the local backend on your laptop (run start.bat) and keep it running.';
+          }
         }
       }
 
@@ -983,7 +988,37 @@ const detectLanguageSwitch = useCallback((command) => {
         success: result.success
       });
 
-      setAiResponse(result.response || 'Command processed');
+      let finalResponse = result.response || 'Command processed';
+
+      // Client-side online fallback if cloud backend API key is unavailable
+      if (
+        result.source === 'api-error' ||
+        /conversation api is not working|बातचीत api|api abhi available nahi|api se response nahi mila/i.test(finalResponse)
+      ) {
+        try {
+          const cleanTopic = text.trim().replace(/^(?:who is|what is|tell me about|about)\s+/i, '').replace(/[?.!]+$/, '');
+          const wikiResp = await fetch(
+            `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(cleanTopic.replace(/\s+/g, '_'))}`
+          );
+          if (wikiResp.ok) {
+            const wikiData = await wikiResp.json();
+            if (wikiData.extract) {
+              const sentences = wikiData.extract.split(/(?<=[.!?])\s+/).slice(0, 2).join(' ');
+              finalResponse = sentences;
+              setActiveCard({
+                type: 'wiki',
+                title: wikiData.title || cleanTopic,
+                summary: sentences,
+                url: wikiData.content_urls?.desktop?.page || ''
+              });
+            }
+          }
+        } catch {
+          // Keep original response if offline
+        }
+      }
+
+      setAiResponse(finalResponse);
       setTranscriptConfidence(1.0);
 
       const WEB_INTENTS = new Set([
@@ -993,11 +1028,11 @@ const detectLanguageSwitch = useCallback((command) => {
 
       if (result.web_action || WEB_INTENTS.has(result.intent)) {
         handleWebAction(result);
-        speakText(result.response || 'Done');
+        speakText(finalResponse);
       } else if (result.intent && result.intent !== 'general_query' && result.intent !== 'unknown') {
         await executeCommand(result.intent, result.parameters || {}, false);
       } else {
-        speakText(result.response || 'Command processed');
+        speakText(finalResponse);
       }
 
       appendCommandHistory(text, result.response || 'Command processed', result.intent || 'general_query');
