@@ -782,7 +782,12 @@ const detectLanguageSwitch = useCallback((command) => {
         } catch {
           // Local backend not running; replace raw Linux powershell.exe error with clear guidance
           const rawMsg = String(response.data.message || '');
-          if (rawMsg.includes('powershell.exe') || rawMsg.includes('No such file or directory')) {
+          if (
+            rawMsg.includes('powershell.exe') ||
+            rawMsg.includes('No such file or directory') ||
+            rawMsg.toLowerCase().includes('headless') ||
+            rawMsg.toLowerCase().includes('desktop automation not available')
+          ) {
             response.data.message =
               'To control your Windows laptop (volume, brightness, apps), start the local backend on your laptop (run start.bat) and keep it running.';
           }
