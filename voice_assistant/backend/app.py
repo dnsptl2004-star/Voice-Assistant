@@ -59,7 +59,7 @@ if HAS_DISPLAY:
 
 from volume_control import set_volume, get_volume
 from voice_search_service import search_voice
-from web_features import process_web_feature, normalize_multilang_command
+from web_features import process_web_feature, normalize_multilang_command, try_free_web_answer
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 from waitress import serve
@@ -929,6 +929,17 @@ def build_api_conversation_response(user_input):
         return fallback
 
     if result.get("error"):
+        free_answer = try_free_web_answer(user_input)
+        if free_answer:
+            return {
+                "intent": "general_query",
+                "confidence": 85,
+                "action": "Respond to query",
+                "response": free_answer,
+                "requires_confirmation": False,
+                "parameters": {},
+                "source": "web-fallback",
+            }
         fallback = build_general_response(user_input)
         error_text = str(result.get("error") or "").lower()
         if "rejected the api key" in error_text:

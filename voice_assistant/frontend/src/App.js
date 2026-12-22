@@ -3,7 +3,7 @@ import axios from 'axios';
 import {
   Mic, MicOff, Volume2, VolumeX, Trash2, Command, Activity, Cpu, Wifi,
   AlertCircle, CheckCircle, RefreshCw, Send, Square, Globe,
-  Clock, StickyNote, CloudSun, BookOpen, Calculator, Plus, X, ExternalLink, Sparkles
+  Clock, StickyNote, CloudSun, BookOpen, Calculator, Plus, X, ExternalLink
 } from 'lucide-react';
 import './App.css';
 
@@ -80,7 +80,6 @@ const App = () => {
   });
   const [newNoteText, setNewNoteText] = useState('');
   const [activeCard, setActiveCard] = useState(null);
-  const [wakeWordEnabled, setWakeWordEnabled] = useState(false);
   
 
   const MIN_CONFIDENCE_THRESHOLD = 0.45;
@@ -739,6 +738,16 @@ const detectLanguageSwitch = useCallback((command) => {
   };
 
   const executeCommand = useCallback(async (intent, parameters, confirmed = false) => {
+    const isMobileDevice = typeof navigator !== 'undefined' && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const DESKTOP_ONLY_INTENTS = new Set(['volume_control', 'brightness_control', 'system_control']);
+
+    if (isMobileDevice && DESKTOP_ONLY_INTENTS.has(intent)) {
+      const mobileMsg = "You're on mobile — use your phone's hardware buttons for volume or brightness. I can still open websites, set timers, take notes, check weather, or calculate!";
+      setAiResponse(mobileMsg);
+      speakText(mobileMsg);
+      return;
+    }
+
     try {
       logClientEvent('info', 'execute_command_request', 'Sending execute command request', {
         intent,
@@ -746,13 +755,34 @@ const detectLanguageSwitch = useCallback((command) => {
         confirmed
       });
 
-      const response = await apiClient.current.post('/execute', {
+      let response = await apiClient.current.post('/execute', {
         intent,
         parameters,
         confirmed
       }, {
         timeout: 30000
       });
+
+      // On laptop using Vercel, fallback to local Windows backend if cloud backend has no display
+      if (
+        !isMobileDevice &&
+        response.data &&
+        response.data.success === false &&
+        apiClient.current.defaults.baseURL !== LOCAL_API_BASE_URL
+      ) {
+        try {
+          const localResp = await axios.post(`${LOCAL_API_BASE_URL}/execute`, {
+            intent,
+            parameters,
+            confirmed
+          }, { timeout: 5000 });
+          if (localResp.data) {
+            response = localResp;
+          }
+        } catch {
+          // Local backend not running; keep cloud response
+        }
+      }
 
       const result = response.data;
       logClientEvent(
@@ -988,7 +1018,7 @@ const detectLanguageSwitch = useCallback((command) => {
       isProcessingRef.current = false;
       setSystemStatus(prev => ({ ...prev, processing: false }));
     }
-  }, [appendCommandHistory, clearSilenceTimer, executeCommand, logClientEvent, speakText]);
+  }, [appendCommandHistory, clearSilenceTimer, executeCommand, handleWebAction, logClientEvent, speakText]);
 
   const handleCommand = useCallback(async (text) => {
     if (!text.trim()) return;

@@ -465,3 +465,26 @@ def normalize_multilang_command(text: str) -> str:
             return f"search for {query}"
 
     return cleaned
+
+
+def try_free_web_answer(text: str):
+    """Free zero-key fallback using DuckDuckGo Instant Answer + Wikipedia."""
+    query = (text or "").strip()
+    if not query:
+        return None
+    try:
+        ddg = requests.get(
+            "https://api.duckduckgo.com/",
+            params={"q": query, "format": "json", "no_html": 1, "skip_disambig": 1},
+            timeout=3,
+        ).json()
+        abstract = (ddg.get("AbstractText") or ddg.get("Answer") or "").strip()
+        if abstract:
+            return abstract
+    except Exception:
+        pass
+
+    wiki = try_wikipedia(f"tell me about {query}")
+    if wiki and wiki.get("response"):
+        return wiki["response"]
+    return None
