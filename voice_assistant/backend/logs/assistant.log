@@ -1539,3 +1539,118 @@
 2026-05-11 13:11:55,124 INFO process_command user_input='hello' intent='general_query' response='hello boss, What can I help you with?' parameters='{}'
 2026-05-11 13:11:55,152 INFO client_log level='info' event='process_command_response' message='hello boss, What can I help you with?' details="{'text': 'hello', 'intent': 'general_query'}"
 2026-05-11 13:12:02,029 INFO client_log level='error' event='speech_recognition_error' message='Speech recognition error' details="{'error': 'network'}"
+2026-05-11 13:12:15,443 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'what can you do'}"
+2026-05-11 13:12:15,449 INFO process_command user_input='what can you do' intent='general_query' response='I can assist with laptop tasks like file management, app control, web searches, and more. What’s needed?' parameters='{}'
+2026-05-11 13:12:15,486 INFO client_log level='info' event='process_command_response' message='I can assist with laptop tasks like file management, app control, web searches, and more. What’s needed?' details="{'text': 'what can you do', 'intent': 'general_query'}"
+2026-05-11 13:13:25,560 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'who made you'}"
+2026-05-11 13:13:25,565 INFO process_command user_input='who made you' intent='general_query' response='Mera developer Dhruv Patel hai boss.' parameters='{}'
+2026-05-11 13:13:25,590 INFO client_log level='info' event='process_command_response' message='Mera developer Dhruv Patel hai boss.' details="{'text': 'who made you', 'intent': 'general_query'}"
+2026-05-11 13:13:35,153 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'find'}"
+2026-05-11 13:13:35,157 INFO process_command user_input='find' intent='keyboard' response='Done boss.' parameters="{'action': 'find'}"
+2026-05-11 13:13:35,192 INFO client_log level='info' event='process_command_response' message='Done boss.' details="{'text': 'find', 'intent': 'keyboard'}"
+2026-05-11 13:13:35,198 INFO client_log level='info' event='execute_command_request' message='Sending execute command request' details="{'intent': 'keyboard', 'parameters': {'action': 'find'}, 'confirmed': False}"
+2026-05-11 13:13:35,329 INFO execute_command intent='keyboard' parameters="{'action': 'find'}" confirmed='False' success='True' message='Find dialog opened'
+2026-05-11 13:13:35,454 INFO client_log level='info' event='execute_command_response' message='Find dialog opened' details="{'intent': 'keyboard', 'parameters': {'action': 'find'}, 'confirmed': False, 'result': {'message': 'Find dialog opened', 'success': True}}"
+2026-05-11 13:13:37,866 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'open desktop'}"
+2026-05-11 13:13:37,868 INFO process_command user_input='open desktop' intent='open_app' response='Done boss, desktop khol raha hoon.' parameters="{'app': 'desktop'}"
+2026-05-11 13:13:37,893 INFO client_log level='info' event='process_command_response' message='Done boss, desktop khol raha hoon.' details="{'text': 'open desktop', 'intent': 'open_app'}"
+2026-05-11 13:13:37,896 INFO client_log level='info' event='execute_command_request' message='Sending execute command request' details="{'intent': 'open_app', 'parameters': {'app': 'desktop'}, 'confirmed': False}"
+2026-05-11 13:13:37,901 INFO launch_windows_target_begin target='github' normalized='github'
+2026-05-11 13:13:42,960 INFO launch_windows_target_failure target='github' mode='startfile-no-process'
+2026-05-11 13:13:42,989 WARNING Desktop automation failed for: open desktop
+2026-05-11 13:13:42,989 WARNING pyautogui available: True
+2026-05-11 13:13:42,990 WARNING keyboard library available: True
+2026-05-11 13:13:42,990 WARNING win_input available: True
+2026-05-11 13:13:42,990 WARNING screen_brightness_control available: True
+2026-05-11 13:13:42,991 WARNING HAS_DISPLAY: True
+2026-05-11 13:13:42,991 WARNING Error detail: [WinError 2] The system cannot find the file specified
+2026-05-11 13:13:42,992 INFO execute_command intent='open_app' parameters="{'app': 'desktop'}" confirmed='False' success='False' message='open desktop नहीं किया जा सका। सुनिश्चित करें कि बैकएंड आपके साइन-इन विंडोज डेस्कटॉप सत्र में चल रहा है और विंडोज ऐप लॉन्च और इनपुट ऑटोमेशन की अनुमति देता है। विवरण: [WinError 2] The system cannot find the file specified'
+2026-05-11 13:13:43,030 INFO client_log level='error' event='execute_command_response' message='open desktop नहीं किया जा सका। सुनिश्चित करें कि बैकएंड आपके साइन-इन विंडोज डेस्कटॉप सत्र में चल रहा है और विंडोज ऐप लॉन्च और इनपुट ऑटोमेशन की अनुमति देता है। विवरण: [WinError 2] The system cannot find the file specified' details="{'intent': 'open_app', 'parameters': {'app': 'desktop'}, 'confirmed': False, 'result': {'message': 'open desktop नहीं किया जा सका। सुनिश्चित करें कि बैकएंड आपके साइन-इन विंडोज डेस्कटॉप सत्र में चल रहा है और विंडोज ऐप लॉन्च और इनपुट ऑटोमेशन की अनुमति देता है। विवरण: [WinError 2] The system cannot find the file specified', 'success': False}}"
+2026-05-11 13:13:53,357 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'take screenshot'}"
+2026-05-11 13:13:53,363 INFO process_command user_input='take screenshot' intent='screenshot' response='Le liya boss.' parameters="{'action': 'screenshot'}"
+2026-05-11 13:13:53,395 INFO client_log level='info' event='process_command_response' message='Le liya boss.' details="{'text': 'take screenshot', 'intent': 'screenshot'}"
+2026-05-11 13:13:53,400 INFO client_log level='info' event='execute_command_request' message='Sending execute command request' details="{'intent': 'screenshot', 'parameters': {'action': 'screenshot'}, 'confirmed': False}"
+2026-05-11 13:13:53,427 WARNING Desktop automation failed for: take screenshot
+2026-05-11 13:13:53,428 WARNING pyautogui available: True
+2026-05-11 13:13:53,428 WARNING keyboard library available: True
+2026-05-11 13:13:53,428 WARNING win_input available: True
+2026-05-11 13:13:53,428 WARNING screen_brightness_control available: True
+2026-05-11 13:13:53,429 WARNING HAS_DISPLAY: True
+2026-05-11 13:13:53,430 WARNING Error detail: PyAutoGUI was unable to import pyscreeze. (This is likely because you're running a version of Python that Pillow (which pyscreeze depends on) doesn't support currently.) Please install this module to enable the function you tried to call.
+2026-05-11 13:13:53,431 INFO execute_command intent='screenshot' parameters="{'action': 'screenshot'}" confirmed='False' success='False' message="take screenshot नहीं किया जा सका। सुनिश्चित करें कि बैकएंड आपके साइन-इन विंडोज डेस्कटॉप सत्र में चल रहा है और विंडोज ऐप लॉन्च और इनपुट ऑटोमेशन की अनुमति देता है। विवरण: PyAutoGUI was unable to import pyscreeze. (This is likely because you're running a version of Python that Pillow (which pyscreeze depends on) doesn't support currently.) Please install this module to enable the function you tried to call."
+2026-05-11 13:13:53,452 INFO client_log level='error' event='execute_command_response' message="take screenshot नहीं किया जा सका। सुनिश्चित करें कि बैकएंड आपके साइन-इन विंडोज डेस्कटॉप सत्र में चल रहा है और विंडोज ऐप लॉन्च और इनपुट ऑटोमेशन की अनुमति देता है। विवरण: PyAutoGUI was unable to import pyscreeze. (This is likely because you're running a version of Python that Pillow (which pyscreeze depends on) doesn't support currently.) Please install this module to enable the function you tried to call." details='{\'intent\': \'screenshot\', \'parameters\': {\'action\': \'screenshot\'}, \'confirmed\': False, \'result\': {\'message\': "take screenshot नहीं किया जा सका। सुनिश्चित करें कि बैकएंड आपके साइन-इन विंडोज डेस्कटॉप सत्र में चल रहा है और विंडोज ऐप लॉन्च और इनपुट ऑटोमेशन की अनुमति देता है। विवरण: PyAutoGUI was unable to import pyscreeze. (This is likely because you\'re running a version of Python that Pillow (which pyscreeze depends on) doesn\'t support currently.) Please install this module to enable the function you tried to call.", \'success\': False}}'
+2026-05-11 13:13:56,728 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'take photo'}"
+2026-05-11 13:13:56,732 INFO process_command user_input='take photo' intent='camera' response='Done boss.' parameters="{'action': 'take_photo'}"
+2026-05-11 13:13:56,768 INFO client_log level='info' event='process_command_response' message='Done boss.' details="{'text': 'take photo', 'intent': 'camera'}"
+2026-05-11 13:13:56,770 INFO client_log level='info' event='execute_command_request' message='Sending execute command request' details="{'intent': 'camera', 'parameters': {'action': 'take_photo'}, 'confirmed': False}"
+2026-05-11 13:13:56,837 INFO execute_command intent='camera' parameters="{'action': 'take_photo'}" confirmed='False' success='True' message='Camera opened - press space or click to take photo'
+2026-05-11 13:13:56,865 INFO client_log level='info' event='execute_command_response' message='Camera opened - press space or click to take photo' details="{'intent': 'camera', 'parameters': {'action': 'take_photo'}, 'confirmed': False, 'result': {'message': 'Camera opened - press space or click to take photo', 'success': True}}"
+2026-05-11 13:14:06,333 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'network status'}"
+2026-05-11 13:14:06,335 INFO process_command user_input='network status' intent='system_info' response='Done boss.' parameters="{'action': 'network_status'}"
+2026-05-11 13:14:06,363 INFO client_log level='info' event='process_command_response' message='Done boss.' details="{'text': 'network status', 'intent': 'system_info'}"
+2026-05-11 13:14:06,368 INFO client_log level='info' event='execute_command_request' message='Sending execute command request' details="{'intent': 'system_info', 'parameters': {'action': 'network_status'}, 'confirmed': False}"
+2026-05-11 13:14:06,457 INFO execute_command intent='system_info' parameters="{'action': 'network_status'}" confirmed='False' success='True' message='Network connections opened'
+2026-05-11 13:14:06,475 INFO client_log level='info' event='execute_command_response' message='Network connections opened' details="{'intent': 'system_info', 'parameters': {'action': 'network_status'}, 'confirmed': False, 'result': {'message': 'Network connections opened', 'success': True}}"
+2026-05-11 13:14:10,293 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'what time is it'}"
+2026-05-11 13:14:15,695 INFO process_command user_input='what time is it' intent='general_query' response="I can't access the current time directly. Check your laptop's clock, boss." parameters='{}'
+2026-05-11 13:14:15,738 INFO client_log level='info' event='process_command_response' message="I can't access the current time directly. Check your laptop's clock, boss." details="{'text': 'what time is it', 'intent': 'general_query'}"
+2026-05-11 13:14:28,949 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'battery status'}"
+2026-05-11 13:14:28,952 INFO process_command user_input='battery status' intent='system_info' response='Done boss.' parameters="{'action': 'battery_status'}"
+2026-05-11 13:14:28,980 INFO client_log level='info' event='process_command_response' message='Done boss.' details="{'text': 'battery status', 'intent': 'system_info'}"
+2026-05-11 13:14:28,983 INFO client_log level='info' event='execute_command_request' message='Sending execute command request' details="{'intent': 'system_info', 'parameters': {'action': 'battery_status'}, 'confirmed': False}"
+2026-05-11 13:14:29,918 INFO execute_command intent='system_info' parameters="{'action': 'battery_status'}" confirmed='False' success='True' message='Battery status:\nBatteryStatus  EstimatedChargeRemaining  \n\n2              74                        \n\n\n\n'
+2026-05-11 13:14:29,936 INFO client_log level='info' event='execute_command_response' message='Battery status:\nBatteryStatus  EstimatedChargeRemaining  \n\n2              74                        \n\n\n\n' details="{'intent': 'system_info', 'parameters': {'action': 'battery_status'}, 'confirmed': False, 'result': {'message': 'Battery status:\\nBatteryStatus  EstimatedChargeRemaining  \\n\\n2              74                        \\n\\n\\n\\n', 'success': True}}"
+2026-05-11 13:14:38,386 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'open github'}"
+2026-05-11 13:14:38,390 INFO process_command user_input='open github' intent='open_app' response='Done boss, github khol raha hoon.' parameters="{'app': 'github'}"
+2026-05-11 13:14:38,435 INFO client_log level='info' event='process_command_response' message='Done boss, github khol raha hoon.' details="{'text': 'open github', 'intent': 'open_app'}"
+2026-05-11 13:14:38,441 INFO client_log level='info' event='execute_command_request' message='Sending execute command request' details="{'intent': 'open_app', 'parameters': {'app': 'github'}, 'confirmed': False}"
+2026-05-11 13:14:40,242 INFO open_url_success url='https://github.com' browser='msedge' mode='startfile-browser-process-running'
+2026-05-11 13:14:40,243 INFO execute_command intent='open_app' parameters="{'app': 'github'}" confirmed='False' success='True' message='Done boss, github khol diya'
+2026-05-11 13:14:40,263 INFO client_log level='info' event='execute_command_response' message='Done boss, github khol diya' details="{'intent': 'open_app', 'parameters': {'app': 'github'}, 'confirmed': False, 'result': {'message': 'Done boss, github khol diya', 'success': True}}"
+2026-05-11 13:15:35,628 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'open any folder on desktop'}"
+2026-05-11 13:15:35,630 INFO process_command user_input='open any folder on desktop' intent='open_app' response='Done boss, any folder on desktop khol raha hoon.' parameters="{'app': 'any folder on desktop'}"
+2026-05-11 13:15:35,644 INFO client_log level='info' event='process_command_response' message='Done boss, any folder on desktop khol raha hoon.' details="{'text': 'open any folder on desktop', 'intent': 'open_app'}"
+2026-05-11 13:15:35,645 INFO client_log level='info' event='execute_command_request' message='Sending execute command request' details="{'intent': 'open_app', 'parameters': {'app': 'any folder on desktop'}, 'confirmed': False}"
+2026-05-11 13:15:35,660 INFO launch_windows_target_begin target='any folder on desktop' normalized='any folder on desktop'
+2026-05-11 13:15:38,285 INFO launch_windows_target_failure target='any folder on desktop' mode='startfile-no-process'
+2026-05-11 13:15:38,320 WARNING Desktop automation failed for: open any folder on desktop
+2026-05-11 13:15:38,321 WARNING pyautogui available: True
+2026-05-11 13:15:38,321 WARNING keyboard library available: True
+2026-05-11 13:15:38,321 WARNING win_input available: True
+2026-05-11 13:15:38,321 WARNING screen_brightness_control available: True
+2026-05-11 13:15:38,322 WARNING HAS_DISPLAY: True
+2026-05-11 13:15:38,322 WARNING Error detail: [WinError 2] The system cannot find the file specified
+2026-05-11 13:15:38,322 INFO execute_command intent='open_app' parameters="{'app': 'any folder on desktop'}" confirmed='False' success='False' message='open any folder on desktop नहीं किया जा सका। सुनिश्चित करें कि बैकएंड आपके साइन-इन विंडोज डेस्कटॉप सत्र में चल रहा है और विंडोज ऐप लॉन्च और इनपुट ऑटोमेशन की अनुमति देता है। विवरण: [WinError 2] The system cannot find the file specified'
+2026-05-11 13:15:38,359 INFO client_log level='error' event='execute_command_response' message='open any folder on desktop नहीं किया जा सका। सुनिश्चित करें कि बैकएंड आपके साइन-इन विंडोज डेस्कटॉप सत्र में चल रहा है और विंडोज ऐप लॉन्च और इनपुट ऑटोमेशन की अनुमति देता है। विवरण: [WinError 2] The system cannot find the file specified' details="{'intent': 'open_app', 'parameters': {'app': 'any folder on desktop'}, 'confirmed': False, 'result': {'message': 'open any folder on desktop नहीं किया जा सका। सुनिश्चित करें कि बैकएंड आपके साइन-इन विंडोज डेस्कटॉप सत्र में चल रहा है और विंडोज ऐप लॉन्च और इनपुट ऑटोमेशन की अनुमति देता है। विवरण: [WinError 2] The system cannot find the file specified', 'success': False}}"
+2026-05-11 13:16:22,752 INFO client_log level='info' event='process_command_request' message='Sending process command request' details="{'text': 'open nptel1'}"
+2026-05-11 13:16:22,754 INFO process_command user_input='open nptel1' intent='open_app' response='Done boss, nptel1 khol raha hoon.' parameters="{'app': 'nptel1'}"
+2026-05-11 13:16:22,767 INFO client_log level='info' event='process_command_response' message='Done boss, nptel1 khol raha hoon.' details="{'text': 'open nptel1', 'intent': 'open_app'}"
+2026-05-11 13:16:22,770 INFO client_log level='info' event='execute_command_request' message='Sending execute command request' details="{'intent': 'open_app', 'parameters': {'app': 'nptel1'}, 'confirmed': False}"
+2026-05-11 13:16:22,780 INFO launch_windows_target_begin target='nptel1' normalized='nptel1'
+2026-05-11 13:16:25,446 INFO launch_windows_target_failure target='nptel1' mode='startfile-no-process'
+2026-05-11 13:16:25,458 WARNING Desktop automation failed for: open nptel1
+2026-05-11 13:16:25,459 WARNING pyautogui available: True
+2026-05-11 13:16:25,459 WARNING keyboard library available: True
+2026-05-11 13:16:25,459 WARNING win_input available: True
+2026-05-11 13:16:25,459 WARNING screen_brightness_control available: True
+2026-05-11 13:16:25,459 WARNING HAS_DISPLAY: True
+2026-05-11 13:16:25,460 WARNING Error detail: [WinError 2] The system cannot find the file specified
+2026-05-11 13:16:25,460 INFO execute_command intent='open_app' parameters="{'app': 'nptel1'}" confirmed='False' success='False' message='open nptel1 नहीं किया जा सका। सुनिश्चित करें कि बैकएंड आपके साइन-इन विंडोज डेस्कटॉप सत्र में चल रहा है और विंडोज ऐप लॉन्च और इनपुट ऑटोमेशन की अनुमति देता है। विवरण: [WinError 2] The system cannot find the file specified'
+2026-05-11 13:16:25,479 INFO client_log level='error' event='execute_command_response' message='open nptel1 नहीं किया जा सका। सुनिश्चित करें कि बैकएंड आपके साइन-इन विंडोज डेस्कटॉप सत्र में चल रहा है और विंडोज ऐप लॉन्च और इनपुट ऑटोमेशन की अनुमति देता है। विवरण: [WinError 2] The system cannot find the file specified' details="{'intent': 'open_app', 'parameters': {'app': 'nptel1'}, 'confirmed': False, 'result': {'message': 'open nptel1 नहीं किया जा सका। सुनिश्चित करें कि बैकएंड आपके साइन-इन विंडोज डेस्कटॉप सत्र में चल रहा है और विंडोज ऐप लॉन्च और इनपुट ऑटोमेशन की अनुमति देता है। विवरण: [WinError 2] The system cannot find the file specified', 'success': False}}"
+2026-05-11 13:16:53,793 INFO client_log level='info' event='process_command_request' message='Sending process command request' details='{\'text\': \'open "c:\\\\users\\\\dnspt\\\\onedrive\\\\desktop\\\\final airecruiter report.pdf"\'}'
+2026-05-11 13:16:53,797 INFO process_command user_input='open "c:\\users\\dnspt\\onedrive\\desktop\\final airecruiter report.pdf"' intent='open_app' response='Done boss, "c:\\users\\dnspt\\onedrive\\desktop\\final airecruiter report.pdf" khol raha hoon.' parameters='{\'app\': \'"c:\\\\users\\\\dnspt\\\\onedrive\\\\desktop\\\\final airecruiter report.pdf"\'}'
+2026-05-11 13:16:53,818 INFO client_log level='info' event='process_command_response' message='Done boss, "c:\\users\\dnspt\\onedrive\\desktop\\final airecruiter report.pdf" khol raha hoon.' details='{\'text\': \'open "c:\\\\users\\\\dnspt\\\\onedrive\\\\desktop\\\\final airecruiter report.pdf"\', \'intent\': \'open_app\'}'
+2026-05-11 13:16:53,821 INFO client_log level='info' event='execute_command_request' message='Sending execute command request' details='{\'intent\': \'open_app\', \'parameters\': {\'app\': \'"c:\\\\users\\\\dnspt\\\\onedrive\\\\desktop\\\\final airecruiter report.pdf"\'}, \'confirmed\': False}'
+2026-05-11 13:16:53,831 INFO launch_windows_target_begin target='"c:\\users\\dnspt\\onedrive\\desktop\\final airecruiter report.pdf"' normalized='"c:\\users\\dnspt\\onedrive\\desktop\\final airecruiter report.pdf"'
+2026-05-11 13:16:56,183 INFO launch_windows_target_failure target='"c:\\users\\dnspt\\onedrive\\desktop\\final airecruiter report.pdf"' mode='startfile-no-process'
+2026-05-11 13:16:56,203 WARNING Desktop automation failed for: open "c:\users\dnspt\onedrive\desktop\final airecruiter report.pdf"
+2026-05-11 13:16:56,203 WARNING pyautogui available: True
+2026-05-11 13:16:56,204 WARNING keyboard library available: True
+2026-05-11 13:16:56,204 WARNING win_input available: True
+2026-05-11 13:16:56,204 WARNING screen_brightness_control available: True
+2026-05-11 13:16:56,204 WARNING HAS_DISPLAY: True
+2026-05-11 13:16:56,204 WARNING Error detail: [WinError 2] The system cannot find the file specified
+2026-05-11 13:16:56,205 INFO execute_command intent='open_app' parameters='{\'app\': \'"c:\\\\users\\\\dnspt\\\\onedrive\\\\desktop\\\\final airecruiter report.pdf"\'}' confirmed='False' success='False' message='open "c:\\users\\dnspt\\onedrive\\desktop\\final airecruiter report.pdf" नहीं किया जा सका। सुनिश्चित करें कि बैकएंड आपके साइन-इन विंडोज डेस्कटॉप सत्र में चल रहा है और विंडोज ऐप लॉन्च और इनपुट ऑटोमेशन की अनुमति देता है। विवरण: [WinError 2] The system cannot find the file specified'
+2026-05-11 13:16:56,227 INFO client_log level='error' event='execute_command_response' message='open "c:\\users\\dnspt\\onedrive\\desktop\\final airecruiter report.pdf" नहीं किया जा सका। सुनिश्चित करें कि बैकएंड आपके साइन-इन विंडोज डेस्कटॉप सत्र में चल रहा है और विंडोज ऐप लॉन्च और इनपुट ऑटोमेशन की अनुमति देता है। विवरण: [WinError 2] The system cannot find the file specified' details='{\'intent\': \'open_app\', \'parameters\': {\'app\': \'"c:\\\\users\\\\dnspt\\\\onedrive\\\\desktop\\\\final airecruiter report.pdf"\'}, \'confirmed\': False, \'result\': {\'message\': \'open "c:\\\\users\\\\dnspt\\\\onedrive\\\\desktop\\\\final airecruiter report.pdf" नहीं किया जा सका। सुनिश्चित करें कि बैकएंड आपके साइन-इन विंडोज डेस्कटॉप सत्र में चल रहा है और विंडोज ऐप लॉन्च और इनपुट ऑटोमेशन की अनुमति देता है। विवरण: [WinError 2] The system cannot find the file specified\', \'success\': False}}'
+2026-05-11 13:17:36,816 INFO client_log level='error' event='speech_recognition_error' message='Speech recognition error' details="{'error': 'network'}"
+2026-05-11 13:18:01,804 INFO client_log level='error' event='speech_recognition_error' message='Speech recognition error' details="{'error': 'network'}"
