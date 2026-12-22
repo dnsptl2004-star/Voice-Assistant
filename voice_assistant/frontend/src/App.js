@@ -784,6 +784,7 @@ const detectLanguageSwitch = useCallback((command) => {
           const rawMsg = String(response.data.message || '');
           if (
             rawMsg.includes('powershell.exe') ||
+            rawMsg.includes('xdg-open') ||
             rawMsg.includes('No such file or directory') ||
             rawMsg.toLowerCase().includes('headless') ||
             rawMsg.toLowerCase().includes('desktop automation not available')
