@@ -3,7 +3,7 @@ import axios from 'axios';
 import {
   Mic, MicOff, Volume2, VolumeX, Trash2, Command, Activity, Cpu, Wifi,
   AlertCircle, CheckCircle, RefreshCw, Send, Square, Globe,
-  Shield, ShieldAlert, Monitor
+  Clock, StickyNote, CloudSun, BookOpen, Calculator, Plus, X, ExternalLink, Sparkles
 } from 'lucide-react';
 import './App.css';
 
@@ -69,8 +69,18 @@ const App = () => {
   const [currentLang, setCurrentLang] = useState('en-IN');
   const [typedCommand, setTypedCommand] = useState('');
   const [voiceSearchReady, setVoiceSearchReady] = useState(false);
-  const [systemInfo, setSystemInfo] = useState(null);
-  const [showSystemPanel, setShowSystemPanel] = useState(false);
+  const [timers, setTimers] = useState([]);
+  const [notes, setNotes] = useState(() => {
+    try {
+      const saved = localStorage.getItem('va_notes');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [newNoteText, setNewNoteText] = useState('');
+  const [activeCard, setActiveCard] = useState(null);
+  const [wakeWordEnabled, setWakeWordEnabled] = useState(false);
   
 
   const MIN_CONFIDENCE_THRESHOLD = 0.45;
@@ -525,7 +535,16 @@ const detectLanguageSwitch = useCallback((command) => {
     window.speechSynthesis.cancel();
 
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.rate = 1.12;
+    const activeLang = currentLangRef.current || 'en-IN';
+    utterance.lang = activeLang;
+    const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+    const matchedVoice =
+      voices.find(v => v.lang.toLowerCase() === activeLang.toLowerCase()) ||
+      voices.find(v => v.lang.toLowerCase().startsWith(activeLang.split('-')[0].toLowerCase()));
+    if (matchedVoice) {
+      utterance.voice = matchedVoice;
+    }
+    utterance.rate = 1.08;
     utterance.pitch = 1;
     utterance.volume = 1;
 
@@ -719,18 +738,6 @@ const detectLanguageSwitch = useCallback((command) => {
     setVoiceSearchReady(false);
   };
 
-  const fetchSystemInfo = async () => {
-    if (!backendConnected) return;
-    try {
-      const response = await apiClient.current.get('/system-info', { timeout: 10000 });
-      if (response.data.success) {
-        setSystemInfo(response.data.data);
-      }
-    } catch (error) {
-      console.log('[assistant] system info fetch failed', error.message);
-    }
-  };
-
   const executeCommand = useCallback(async (intent, parameters, confirmed = false) => {
     try {
       logClientEvent('info', 'execute_command_request', 'Sending execute command request', {
@@ -836,6 +843,83 @@ const detectLanguageSwitch = useCallback((command) => {
     }
   }, [appendCommandHistory, closeManagedApp, logClientEvent, openManagedApp, speakText, stopAssistant]);
 
+  const playTimerChime = useCallback(() => {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      [523.25, 659.25, 783.99].forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.15, ctx.currentTime + idx * 0.15);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.15 + 0.4);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + idx * 0.15);
+        osc.stop(ctx.currentTime + idx * 0.15 + 0.4);
+      });
+    } catch {
+      // Ignore audio context errors
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('va_notes', JSON.stringify(notes));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [notes]);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setTimers(prev => {
+        if (prev.length === 0) return prev;
+        let changed = false;
+        const next = prev.map(t => {
+          if (!t.running || t.remaining <= 0) return t;
+          changed = true;
+          const rem = t.remaining - 1;
+          if (rem === 0) {
+            playTimerChime();
+            if (speakTextRef.current) {
+              speakTextRef.current(`Timer for ${t.label} is done!`);
+            }
+          }
+          return { ...t, remaining: rem, running: rem > 0 };
+        });
+        return changed ? next : prev;
+      });
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [playTimerChime]);
+
+  const handleWebAction = useCallback((result) => {
+    const action = result.web_action;
+    if (!action) return;
+    if (action.type === 'start_timer' && action.seconds > 0) {
+      setTimers(prev => [
+        ...prev,
+        {
+          id: Date.now() + Math.random(),
+          label: action.label || `${action.seconds}s`,
+          remaining: action.seconds,
+          total: action.seconds,
+          running: true
+        }
+      ]);
+    } else if (action.type === 'add_note' && action.text) {
+      setNotes(prev => [
+        { id: Date.now() + Math.random(), text: action.text, createdAt: new Date().toLocaleTimeString() },
+        ...prev
+      ]);
+    } else if (action.type === 'weather' || action.type === 'wiki' || action.type === 'calculator') {
+      setActiveCard(action);
+    }
+  }, []);
+
   const processSingleCommand = useCallback(async (text) => {
     if (!text.trim()) return;
 
@@ -856,7 +940,8 @@ const detectLanguageSwitch = useCallback((command) => {
       const response = await apiClient.current.post(
         '/process-command',
         {
-          text: text.trim()
+          text: text.trim(),
+          lang: currentLangRef.current || 'en-IN'
         },
         { signal: abortControllerRef.current.signal }
       );
@@ -871,28 +956,15 @@ const detectLanguageSwitch = useCallback((command) => {
       setAiResponse(result.response || 'Command processed');
       setTranscriptConfidence(1.0);
 
-      // Handle safety rejection from backend
-      if (result.intent === 'safety_rejection') {
-        speakText(result.response);
-        appendCommandHistory(text, result.response, 'safety_rejection');
-        return;
-      }
+      const WEB_INTENTS = new Set([
+        'calculator', 'unit_conversion', 'time_date', 'set_timer',
+        'add_note', 'weather', 'wikipedia', 'entertainment'
+      ]);
 
-      // Handle confirmation required from backend
-      if (result.intent === 'confirmation_required') {
-        setConfirmationDialog({
-          message: result.response,
-          actionType: result.parameters?.action_type || 'system_control',
-          originalIntent: result.parameters?.original_intent || '',
-          originalParams: result.parameters?.original_params || {},
-          originalCommand: text
-        });
-        speakText(result.response);
-        appendCommandHistory(text, result.response, 'confirmation_required');
-        return;
-      }
-
-      if (result.intent && result.intent !== 'general_query' && result.intent !== 'unknown') {
+      if (result.web_action || WEB_INTENTS.has(result.intent)) {
+        handleWebAction(result);
+        speakText(result.response || 'Done');
+      } else if (result.intent && result.intent !== 'general_query' && result.intent !== 'unknown') {
         await executeCommand(result.intent, result.parameters || {}, false);
       } else {
         speakText(result.response || 'Command processed');
@@ -1091,29 +1163,13 @@ const detectLanguageSwitch = useCallback((command) => {
         return;
       }
 
-      // Only process final results to avoid duplicates
+      // Only process final results to avoid duplicates and line-by-line processing
       if (result.isFinal && transcriptText.length > 0) {
         clearSilenceTimer();
         console.log('Processing final result:', transcriptText);
         // Use ref to get latest handleCommandFast
         handleCommandRef.current?.(transcriptText);
         pendingTranscriptRef.current = '';
-        return;
-      }
-
-      if (!result.isFinal && transcriptText.length >= 2) {
-        clearSilenceTimer();
-        silenceTimerRef.current = setTimeout(() => {
-          const pendingTranscript = normalizeCommandText(pendingTranscriptRef.current);
-          if (!pendingTranscript) return;
-          if (speakingRef.current || isProcessingRef.current || isProcessingCommandRef.current) return;
-
-          console.log('Processing stable interim result:', pendingTranscript);
-          setInterimTranscript('');
-          // Use ref to get latest handleCommandFast
-          handleCommandRef.current?.(pendingTranscript);
-          pendingTranscriptRef.current = '';
-        }, 300);
       }
     };
 
@@ -1229,16 +1285,9 @@ const detectLanguageSwitch = useCallback((command) => {
   }, [handleCommandFast, speakText]);
 
   useEffect(() => {
-    checkBackendConnection().then(() => {
-      fetchSystemInfo();
-    });
-    const interval = setInterval(() => {
-      checkBackendConnection().then(() => {
-        fetchSystemInfo();
-      });
-    }, 30000);
+    checkBackendConnection();
+    const interval = setInterval(checkBackendConnection, 30000);
     return () => clearInterval(interval);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -1374,22 +1423,11 @@ const detectLanguageSwitch = useCallback((command) => {
   const handleConfirmation = async (confirmed) => {
     if (confirmationDialog) {
       if (confirmed) {
-        // Use original intent and params from the backend's parsed command
-        const intent = confirmationDialog.originalIntent || confirmationDialog.actionType;
-        const params = confirmationDialog.originalParams || {};
-        
-        if (intent) {
-          await executeCommand(intent, params, true);
-        } else {
-          const errorMsg = 'Could not determine action to execute.';
-          setAiResponse(errorMsg);
-          speakText(errorMsg);
-        }
+        await executeCommand(confirmationDialog.intent, confirmationDialog.parameters, true);
       } else {
-        const cancelMsg = 'Action cancelled by user.';
+        const cancelMsg = 'Action cancelled.';
         setAiResponse(cancelMsg);
         speakText(cancelMsg);
-        appendCommandHistory(confirmationDialog.originalCommand || 'Command', cancelMsg, 'cancelled');
       }
       setConfirmationDialog(null);
     }
@@ -1421,24 +1459,33 @@ const detectLanguageSwitch = useCallback((command) => {
       <header className="app-header">
         <div className="logo">
           <Command size={32} />
-          <h1>NOVA AI OS</h1>
+          <h1>Voice Assistant</h1>
         </div>
         <div className="header-controls">
           <div className={`mode-indicator ${backgroundMode ? 'enabled' : 'disabled'}`}>
             <Activity size={16} />
-            <span>{backgroundMode ? 'Continuous: ON' : 'Continuous: OFF'}</span>
+            <span>{backgroundMode ? 'Continuous Mode: ON' : 'Continuous Mode: OFF'}</span>
           </div>
           <div className="mode-indicator language">
             <Globe size={16} />
-            <span>{currentLang}</span>
+            <select
+              className="lang-select"
+              value={currentLang}
+              onChange={(e) => {
+                if (setRecognitionLanguageRef.current) {
+                  setRecognitionLanguageRef.current(e.target.value);
+                } else {
+                  setCurrentLang(e.target.value);
+                }
+              }}
+              aria-label="Select voice language"
+            >
+              <option value="en-IN">English (IN)</option>
+              <option value="en-US">English (US)</option>
+              <option value="hi-IN">हिन्दी (Hindi)</option>
+              <option value="gu-IN">ગુજરાતી (Gujarati)</option>
+            </select>
           </div>
-          <button
-            className="icon-btn"
-            onClick={() => setShowSystemPanel(!showSystemPanel)}
-            title="System Information"
-          >
-            <Monitor size={20} />
-          </button>
           <button
             className="icon-btn"
             onClick={() => setTtsEnabled(!ttsEnabled)}
@@ -1460,71 +1507,12 @@ const detectLanguageSwitch = useCallback((command) => {
           >
             {backgroundMode ? 'BG On' : 'BG Off'}
           </button>
-          <div className="status-indicator safety" title="Safety validation active">
-            <Shield size={16} />
-            <span>Safe</span>
-          </div>
           <div className={`status-indicator ${backendConnected ? 'connected' : 'disconnected'}`}>
             <Wifi size={16} />
             <span>{backendConnected ? 'Connected' : 'Offline'}</span>
           </div>
         </div>
       </header>
-
-      {/* System Info Panel */}
-      {showSystemPanel && systemInfo && (
-        <div className="system-panel">
-          <h4><Monitor size={18} /> System Info</h4>
-          <div className="system-panel-row">
-            <span className="system-panel-label">Platform</span>
-            <span className="system-panel-value">{systemInfo.platform}</span>
-          </div>
-          <div className="system-panel-row">
-            <span className="system-panel-label">Version</span>
-            <span className="system-panel-value">{systemInfo.platform_version}</span>
-          </div>
-          <div className="system-panel-row">
-            <span className="system-panel-label">Architecture</span>
-            <span className="system-panel-value">{systemInfo.architecture}</span>
-          </div>
-          {systemInfo.memory_total && (
-            <>
-              <div className="system-panel-row">
-                <span className="system-panel-label">Memory</span>
-                <span className="system-panel-value">{systemInfo.memory_available} / {systemInfo.memory_total}</span>
-              </div>
-              <div className="system-panel-row">
-                <span className="system-panel-label">Memory Usage</span>
-                <span className="system-panel-value">{systemInfo.memory_percent}</span>
-              </div>
-            </>
-          )}
-          {systemInfo.disk_total && (
-            <>
-              <div className="system-panel-row">
-                <span className="system-panel-label">Disk</span>
-                <span className="system-panel-value">{systemInfo.disk_free} / {systemInfo.disk_total}</span>
-              </div>
-              <div className="system-panel-row">
-                <span className="system-panel-label">Disk Usage</span>
-                <span className="system-panel-value">{systemInfo.disk_percent}</span>
-              </div>
-            </>
-          )}
-          {systemInfo.cpu_usage && (
-            <div className="system-panel-row">
-              <span className="system-panel-label">CPU</span>
-              <span className="system-panel-value">{systemInfo.cpu_usage}</span>
-            </div>
-          )}
-          {systemInfo.battery_percent && (
-            <div className="system-panel-row">
-              <span className="system-panel-label">Battery</span>
-              <span className="system-panel-value">{systemInfo.battery_percent} {systemInfo.battery_plugged ? '(Plugged)' : ''}</span>
-            </div>
-          )}
-        </div>
-      )}
 
       <main className="app-main">
         <div className="main-interface">
@@ -1785,23 +1773,20 @@ const detectLanguageSwitch = useCallback((command) => {
       {confirmationDialog && (
         <div className="confirmation-overlay">
           <div className="confirmation-dialog">
-            <div className="confirmation-header">
-              <ShieldAlert size={28} color="#ff6b6b" />
-              <h3>Confirmation Required</h3>
-            </div>
-            <p className="confirmation-message">{confirmationDialog.message}</p>
+            <h3>Confirmation Required</h3>
+            <p>{confirmationDialog.message}</p>
             <div className="confirmation-buttons">
-              <button
-                className="confirm-btn cancel"
-                onClick={() => handleConfirmation(false)}
-              >
-                <Square size={16} /> Cancel
-              </button>
               <button
                 className="confirm-btn confirm"
                 onClick={() => handleConfirmation(true)}
               >
-                <CheckCircle size={16} /> Confirm
+Confirm
+              </button>
+              <button
+                className="confirm-btn cancel"
+                onClick={() => handleConfirmation(false)}
+              >
+Cancel
               </button>
             </div>
           </div>
@@ -1809,8 +1794,131 @@ const detectLanguageSwitch = useCallback((command) => {
       )}
 
 
+      {/* Web Assistant Widgets: Rich Card, Live Timers, Quick Notes */}
+      <section className="web-widgets-grid">
+        {activeCard && (
+          <div className="widget-card rich-result-card">
+            <div className="widget-header">
+              <span>
+                {activeCard.type === 'weather' && <><CloudSun size={16} /> Weather</>}
+                {activeCard.type === 'wiki' && <><BookOpen size={16} /> Wikipedia</>}
+                {activeCard.type === 'calculator' && <><Calculator size={16} /> Calculator</>}
+              </span>
+              <button className="icon-btn-sm" onClick={() => setActiveCard(null)} title="Dismiss">
+                <X size={14} />
+              </button>
+            </div>
+            {activeCard.type === 'weather' && (
+              <div className="weather-card-body">
+                <div className="weather-temp">{activeCard.temp_c}°C</div>
+                <div className="weather-meta">
+                  <strong>{activeCard.city}</strong>
+                  <span>Humidity: {activeCard.humidity}% · Wind: {activeCard.wind_kph} km/h</span>
+                </div>
+              </div>
+            )}
+            {activeCard.type === 'wiki' && (
+              <div className="wiki-card-body">
+                <h4>{activeCard.title}</h4>
+                <p>{activeCard.summary}</p>
+                {activeCard.url && (
+                  <a href={activeCard.url} target="_blank" rel="noopener noreferrer" className="wiki-link">
+                    Read on Wikipedia <ExternalLink size={13} />
+                  </a>
+                )}
+              </div>
+            )}
+            {activeCard.type === 'calculator' && (
+              <div className="calc-card-body">
+                <div className="calc-expr">{activeCard.expression}</div>
+                <div className="calc-res">= {activeCard.result}</div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {timers.length > 0 && (
+          <div className="widget-card timers-card">
+            <div className="widget-header">
+              <span><Clock size={16} /> Active Timers</span>
+              <button className="icon-btn-sm" onClick={() => setTimers([])} title="Clear timers">
+                <Trash2 size={14} />
+              </button>
+            </div>
+            <div className="timers-list">
+              {timers.map(t => {
+                const m = Math.floor(t.remaining / 60);
+                const s = t.remaining % 60;
+                return (
+                  <div key={t.id} className={`timer-item ${t.remaining === 0 ? 'timer-done' : ''}`}>
+                    <span className="timer-label">{t.label}</span>
+                    <span className="timer-clock">
+                      {String(m).padStart(2, '0')}:{String(s).padStart(2, '0')}
+                    </span>
+                    <button
+                      className="icon-btn-sm"
+                      onClick={() => setTimers(prev => prev.filter(x => x.id !== t.id))}
+                    >
+                      <X size={13} />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        <div className="widget-card notes-card">
+          <div className="widget-header">
+            <span><StickyNote size={16} /> Quick Notes ({notes.length})</span>
+            {notes.length > 0 && (
+              <button className="icon-btn-sm" onClick={() => setNotes([])} title="Clear all notes">
+                <Trash2 size={14} />
+              </button>
+            )}
+          </div>
+          <form
+            className="note-add-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!newNoteText.trim()) return;
+              setNotes(prev => [
+                { id: Date.now(), text: newNoteText.trim(), createdAt: new Date().toLocaleTimeString() },
+                ...prev
+              ]);
+              setNewNoteText('');
+            }}
+          >
+            <input
+              type="text"
+              placeholder="Add a note or say 'take a note...'"
+              value={newNoteText}
+              onChange={(e) => setNewNoteText(e.target.value)}
+            />
+            <button type="submit" title="Add note"><Plus size={15} /></button>
+          </form>
+          <div className="notes-list">
+            {notes.length === 0 ? (
+              <p className="notes-empty">No notes yet. Try saying "take a note buy milk".</p>
+            ) : (
+              notes.slice(0, 6).map(n => (
+                <div key={n.id} className="note-item">
+                  <span>{n.text}</span>
+                  <button
+                    className="icon-btn-sm"
+                    onClick={() => setNotes(prev => prev.filter(x => x.id !== n.id))}
+                  >
+                    <X size={13} />
+                  </button>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      </section>
+
       <footer className="app-footer">
-        <p>NOVA AI OS v2.0 - Multilingual AI Assistant for Windows, macOS & Linux</p>
+        <p>Voice-Controlled AI Assistant · Web &amp; Desktop Ready</p>
       </footer>
     </div>
   );

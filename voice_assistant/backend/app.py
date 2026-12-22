@@ -59,17 +59,7 @@ if HAS_DISPLAY:
 
 from volume_control import set_volume, get_volume
 from voice_search_service import search_voice
-from safety_validator import validate_request, get_refusal_message, get_confirmation_message
-from desktop_utils import (
-    get_system_info, open_app, open_url, search_web, create_folder, 
-    create_file, delete_file, list_files, open_folder, take_screenshot,
-    type_text, press_key, hotkey, get_clipboard, set_clipboard,
-    volume_control, brightness_control, system_control, get_installed_apps
-)
-from memory_store import (
-    remember, recall, forget, get_user_preferences, 
-    update_preference, add_common_task, get_memory_summary
-)
+from web_features import process_web_feature, normalize_multilang_command
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 from waitress import serve
@@ -1026,69 +1016,36 @@ def log_event(event_name, **details):
 def index():
     """Root route - returns API information."""
     return jsonify({
-        "service": "NOVA AI OS Backend API",
-        "version": "2.0.0",
+        "service": "Voice Assistant Backend API",
+        "version": "1.0.0",
         "status": "running",
-        "features": {
-            "desktop_automation": HAS_DISPLAY,
-            "safety_validation": os.getenv("ENABLE_SAFETY_VALIDATION", "true").lower() == "true",
-            "memory": os.getenv("ENABLE_MEMORY", "true").lower() == "true",
-        },
         "endpoints": {
             "health": "/api/health",
             "process_command": "/api/process-command (POST)",
             "execute": "/api/execute (POST)",
             "voice_search": "/api/voice-search (GET)",
-            "client_log": "/api/client-log (POST)",
-            "system_info": "/api/system-info (GET)",
-            "memory": "/api/memory (GET/POST/DELETE)",
-            "files": "/api/files (GET/POST/DELETE)",
-            "installed_apps": "/api/installed-apps (GET)"
+            "client_log": "/api/client-log (POST)"
         }
     })
 
 
 @app.route("/api/process-command", methods=["POST"])
 def process_command():
-    """Process spoken input by keeping commands local and routing conversation to the API with safety validation."""
+    """Process spoken input by keeping commands local and routing conversation to the API."""
     data = request.json or {}
 
     user_input = (data.get("text") or "").strip()
     if not user_input:
         return jsonify({"error": "No input provided"}), 400
 
-    # Safety validation for NOVA AI OS
-    enable_safety = os.getenv("ENABLE_SAFETY_VALIDATION", "true").lower() == "true"
-    if enable_safety:
-        validation = validate_request(user_input)
-        
-        if validation["is_dangerous"]:
-            logger.warning(f"Dangerous request blocked: {user_input}")
-            return jsonify({
-                "response": get_refusal_message(validation["reason"]),
-                "intent": "safety_rejection",
-                "parameters": {},
-                "requires_confirmation": False
-            })
-        
-        if validation["requires_confirmation"]:
-            # Parse the command to get original intent and parameters
-            parsed = parse_command_locally(user_input)
-            return jsonify({
-                "response": get_confirmation_message(validation["action_type"]),
-                "intent": "confirmation_required",
-                "parameters": {
-                    "action_type": validation["action_type"],
-                    "original_intent": parsed.get("intent", ""),
-                    "original_params": parsed.get("parameters", {}),
-                    "original_command": user_input
-                },
-                "requires_confirmation": True
-            })
-
-    result = parse_command_locally(user_input)
+    normalized_input = normalize_multilang_command(user_input)
+    result = parse_command_locally(normalized_input)
     if result["intent"] in {"general_query", "unknown"}:
-        result = build_api_conversation_response(user_input)
+        web_res = process_web_feature(normalized_input)
+        if web_res is not None:
+            result = web_res
+        else:
+            result = build_api_conversation_response(user_input)
     
     log_event(
         "process_command",
@@ -1193,153 +1150,6 @@ def client_log():
         details=data.get("details", {}),
     )
     return jsonify({"success": True})
-
-
-@app.route("/api/system-info", methods=["GET"])
-def system_info():
-    """Get system information."""
-    try:
-        info = get_system_info()
-        return jsonify({
-            "success": True,
-            "data": info
-        })
-    except Exception as e:
-        logger.error(f"System info error: {e}")
-        return jsonify({
-            "success": False,
-            "message": f"Could not get system info: {str(e)}"
-        }), 500
-
-
-@app.route("/api/memory", methods=["GET", "POST", "DELETE"])
-def memory_endpoint():
-    """Manage NOVA AI OS memory."""
-    if request.method == "GET":
-        action = request.args.get("action", "preferences")
-        if action == "preferences":
-            return jsonify({
-                "success": True,
-                "data": get_user_preferences()
-            })
-        elif action == "summary":
-            return jsonify({
-                "success": True,
-                "data": get_memory_summary()
-            })
-        else:
-            key = request.args.get("key", "")
-            value = recall(key)
-            return jsonify({
-                "success": True,
-                "key": key,
-                "value": value
-            })
-    
-    elif request.method == "POST":
-        data = request.json or {}
-        key = data.get("key", "")
-        value = data.get("value")
-        
-        if not key:
-            return jsonify({"success": False, "message": "Key is required"}), 400
-        
-        remember(key, value)
-        return jsonify({
-            "success": True,
-            "message": f"Stored memory for: {key}"
-        })
-    
-    elif request.method == "DELETE":
-        data = request.json or {}
-        key = data.get("key", "")
-        
-        if not key:
-            return jsonify({"success": False, "message": "Key is required"}), 400
-        
-        result = forget(key)
-        return jsonify({
-            "success": result,
-            "message": f"Forgotten: {key}" if result else f"Key not found: {key}"
-        })
-
-
-@app.route("/api/files", methods=["GET", "POST", "DELETE"])
-def file_operations():
-    """File and folder operations."""
-    if request.method == "GET":
-        path = request.args.get("path", ".")
-        success, result = list_files(path)
-        if success:
-            return jsonify({
-                "success": True,
-                "files": result,
-                "path": str(Path(path).expanduser())
-            })
-        else:
-            return jsonify({"success": False, "message": result}), 400
-    
-    elif request.method == "POST":
-        data = request.json or {}
-        action = data.get("action", "create_file")
-        path = data.get("path", "")
-        
-        if not path:
-            return jsonify({"success": False, "message": "Path is required"}), 400
-        
-        if action == "create_file":
-            content = data.get("content", "")
-            success, message = create_file(path, content)
-        elif action == "create_folder":
-            success, message = create_folder(path)
-        elif action == "open_folder":
-            success, message = open_folder(path)
-        else:
-            return jsonify({"success": False, "message": f"Unknown action: {action}"}), 400
-        
-        return jsonify({"success": success, "message": message})
-    
-    elif request.method == "DELETE":
-        data = request.json or {}
-        path = data.get("path", "")
-        
-        if not path:
-            return jsonify({"success": False, "message": "Path is required"}), 400
-        
-        success, message = delete_file(path)
-        return jsonify({"success": success, "message": message})
-
-
-@app.route("/api/installed-apps", methods=["GET"])
-def installed_apps():
-    """Get list of installed applications."""
-    try:
-        apps = get_installed_apps()
-        return jsonify({
-            "success": True,
-            "apps": apps[:100]  # Limit to first 100
-        })
-    except Exception as e:
-        return jsonify({
-            "success": False,
-            "message": f"Could not get app list: {str(e)}"
-        }), 500
-
-
-@app.route("/api/health", methods=["GET"])
-def health_check():
-    """Health check endpoint."""
-    return jsonify({
-        "status": "healthy",
-        "service": "NOVA AI OS Backend",
-        "version": "2.0.0",
-        "voice_search_configured": bool(os.getenv("VOICE_SEARCH_API_KEY")),
-        "features": {
-            "desktop_automation": HAS_DISPLAY,
-            "safety_validation": os.getenv("ENABLE_SAFETY_VALIDATION", "true").lower() == "true",
-            "memory": os.getenv("ENABLE_MEMORY", "true").lower() == "true",
-        }
-    })
 
 
 def find_best_app_match(app_name):
@@ -3252,6 +3062,18 @@ def mock_voice_search():
     )
 
 
+
+
+@app.route("/api/health", methods=["GET"])
+def health_check():
+    """Health check endpoint."""
+    return jsonify(
+        {
+            "status": "healthy",
+            "service": "voice-assistant-backend",
+            "voice_search_configured": bool(os.getenv("VOICE_SEARCH_API_KEY")),
+        }
+    )
 
 
 if __name__ == "__main__":
